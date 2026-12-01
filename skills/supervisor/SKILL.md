@@ -70,7 +70,7 @@ Checked against each tool's docs in December 2026. Confirm them again before rel
 |---|---|---|
 | Claude Code | This repository's plugin installs `scout`, `researcher`, `runner` and `editor` from `agents/claude-code/` | `model:` in each agent file. A model passed when the worker starts beats it; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` replaces it for every subagent |
 | Codex | Agent files in `.codex/agents/` | `model` in each agent's TOML file |
-| GitHub Copilot (VS Code, CLI) | Custom agents in `.github/agents/*.agent.md` | `model` in the frontmatter; a policy setting can require it |
+| GitHub Copilot (VS Code, CLI) | This repository ships `agents/copilot/*.agent.md`: copy them to `.github/agents/` or `~/.copilot/agents/` (see `SETUP-COPILOT.md`) | `model:` in each file, filled from your allowed models, with `model-policy: required` |
 | Cursor | Agent files in `.cursor/agents/` | `model` in the frontmatter; plan or admin limits can swap it |
 | No subagents | None | Do the same steps yourself, in the same order, with the same checks |
 

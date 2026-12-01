@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-2da44e" alt="License: Apache 2.0"></a>
-  <a href="#skills"><img src="https://img.shields.io/badge/Skills-7-0969da" alt="7 skills"></a>
+  <a href="#skills"><img src="https://img.shields.io/badge/Skills-8-0969da" alt="8 skills"></a>
   <a href="https://agentskills.io"><img src="https://img.shields.io/badge/Format-SKILL.md-57606a" alt="Format: SKILL.md"></a>
   <a href="#install"><img src="https://img.shields.io/badge/Works%20with-Claude%20Code%20%7C%20Codex%20%7C%20Copilot%20%7C%20Cursor%20%7C%20Gemini%20CLI-57606a" alt="Works with Claude Code, Codex, Copilot, Cursor and Gemini CLI"></a>
 </p>
@@ -16,7 +16,7 @@
 **AI slop** is what you get when a model has to guess: vague prompts, specs that say "robust" and "scalable" with nothing checkable, purple-gradient dashboards, invented facts, agents that push to git without asking. These skills remove the guessing. Each one turns a rough, human ask into something specific enough that any model or coding agent can do it right the first time.
 
 - **Prompt skills** write, review, test and port prompts: a rough ask becomes a prompt, spec or system prompt, gets read for gaps, runs against a golden set, and moves to a new model without losing what it does.
-- **Agent and UI skills** put ask-before-you-act gates on coding agents, let a strong model supervise cheaper worker agents, and keep app screens dense, accessible and free of generic AI looks.
+- **Agent and UI skills** put ask-before-you-act gates on coding agents, let a strong model supervise cheaper worker agents, stretch a small credit budget, and keep app screens dense, accessible and free of generic AI looks.
 
 <p align="center">
   <img src="assets/how-it-fits.svg" alt="How the skills fit together: a rough ask goes to wellasked, prompt-review reads the result and can send fixes back, prompt-evals runs it, and it is ready to ship; prompt-port moves it to a new model and the same evals run again. agent-gates turns a repository's real commands into ask-before-you-act rules with settings that enforce them. enterprise-ui builds, briefs or reviews dense, accessible screens." width="100%">
@@ -30,7 +30,7 @@ Plain [SKILL.md](https://agentskills.io) files. They work in Claude Code, Codex,
 - [Skills](#skills)
 - [Install](#install)
 - Prompt skills: [wellasked](#wellasked), [prompt-review](#prompt-review), [prompt-port](#prompt-port), [prompt-evals](#prompt-evals)
-- Agent and UI skills: [agent-gates](#agent-gates), [enterprise-ui](#enterprise-ui), [supervisor](#supervisor) (prototype)
+- Agent and UI skills: [agent-gates](#agent-gates), [enterprise-ui](#enterprise-ui), [supervisor](#supervisor) (prototype), [credit-budget](#credit-budget)
 - [The quality bar](#the-quality-bar)
 - [Repository layout](#repository-layout)
 - [Add a skill](#add-a-skill)
@@ -81,7 +81,8 @@ It asks 2 questions, each with a recommended default (how big an export can get,
 | [prompt-port](skills/prompt-port/SKILL.md) | Moves a working prompt to a new model, vendor or tool (frontier to small local model, chat to reasoning model, chat prompt to coding agent) and ports agent files between tools (CLAUDE.md, AGENTS.md, Cursor rules, Copilot instructions). Every source instruction gets a row in a change ledger, and it writes equivalence tests. | Available |
 | [prompt-evals](skills/prompt-evals/SKILL.md) | Writes a small golden set and pass/fail checks for any prompt or agent, with no framework or vendor needed. Every case traces to a rule in the prompt, code checks come before model graders, and it never reports a pass rate it did not run. | Available |
 | [agent-gates](skills/agent-gates/SKILL.md) | Writes the "ask before you act" section of AGENTS.md or CLAUDE.md from the repository's real commands (pushes, deletes, migrations, deploys, cloud changes, sign-ins, spending), plus the permission settings that enforce it. Says plainly which gates are only instructions. | Available |
-| [supervisor](skills/supervisor/SKILL.md) | Runs a larger task as a supervisor: the main model plans, decides, writes the hard parts and checks every result, while cheaper worker agents search code, read docs, run tests and make mechanical edits. Ships Haiku and Sonnet workers for Claude Code. Never claims a saving it did not measure. | Prototype |
+| [supervisor](skills/supervisor/SKILL.md) | Runs a larger task as a supervisor: the main model plans, decides, writes the hard parts and checks every result, while cheaper worker agents search code, read docs, run tests and make mechanical edits. Ships Haiku and Sonnet workers for Claude Code, and worker agents for GitHub Copilot with the models left for you to fill in. Never claims a saving it did not measure. | Prototype |
+| [credit-budget](skills/credit-budget/SKILL.md) | Gets more tasks done from a small budget of credits or premium requests: the cheapest model that can do each task, one complete prompt, tests run in the terminal first, small context, capped agent loops, and a log of what each task cost. Ships Copilot prompt files for routine jobs on a cheaper model. | Available, not yet measured |
 
 ## Install
 
@@ -108,6 +109,7 @@ The CLI asks which agents to install for and knows where each one keeps its skil
 /plugin install prompt-evals@guessproof
 /plugin install agent-gates@guessproof
 /plugin install supervisor@guessproof
+/plugin install credit-budget@guessproof
 ```
 
 **By hand:** copy a skill folder, such as `skills/wellasked/`, into your agent's skills folder, for example `~/.claude/skills/wellasked/` for Claude Code.
@@ -398,11 +400,37 @@ The strongest model stays in charge and cheaper models do the legwork. The super
 
 ### Install
 
-In Claude Code, `/plugin install supervisor@guessproof` installs the skill and the four agents with their models pinned. Two things still change the model: a model passed when a worker is started (the skill tells the supervisor not to), and the `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` setting, which puts every subagent on one model. In other tools the skill works as instructions; the agent files in [skills/supervisor/agents/claude-code](skills/supervisor/agents/claude-code/) can be ported to Codex, Copilot or Cursor agent files with prompt-port.
+In Claude Code, `/plugin install supervisor@guessproof` installs the skill and the four agents with their models pinned. Two things still change the model: a model passed when a worker is started (the skill tells the supervisor not to), and the `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` setting, which puts every subagent on one model. In other tools the skill works as instructions; the agent files in [skills/supervisor/agents/claude-code](skills/supervisor/agents/claude-code/) can be ported to Codex or Cursor agent files with prompt-port.
+
+In GitHub Copilot, copy the ready-made worker agents from [skills/supervisor/agents/copilot](skills/supervisor/agents/copilot/) and fill in the model names your account allows. [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md) has the steps and says which parts of Copilot's behavior the docs confirm and which they do not.
 
 ### Why "prototype"
 
 Published results are mixed. Delegation clearly saves on reading, searching and browsing. On coding, a cheaper model can cost quality, and models rarely delegate unless told to. This skill tells them to, and keeps judgment with the strong model. Whether it lowers the cost per finished task has not been measured yet.
+
+## credit-budget
+
+For anyone fitting several tasks into a small allowance of credits or premium requests. Most of a small budget goes on four things: a premium model on a task a cheaper one could finish, a vague first prompt followed by follow-ups, agent loops that rerun tests you could run yourself, and context full of files and logs the task does not need.
+
+### The rules
+
+1. **Pick the model per task.** Cheaper models to read, search, explain and make small edits; a premium model for design and hard bugs. Start cheap and step up once, in a new chat, because switching models mid-chat throws away the cache.
+2. **Send one complete prompt:** goal, exact files, constraints, a "done when" you can check. Use wellasked when the ask is still rough.
+3. **Run scripts first.** Run tests, linters and type checks in the terminal, and paste only the failing lines.
+4. **Keep the context small.** Exact files, a new chat per task, never a whole log.
+5. **Batch and reuse.** Related small asks go in one prompt; routine jobs go in saved prompt files with a cheaper model pinned.
+6. **Cap agent loops,** and keep small tasks out of subagents, which cost tokens too.
+7. **Log every task:** model, credits before and after, and whether it got done.
+
+It starts with a "know your meter" table to fill from your plan's own billing page. For GitHub Copilot it notes, as of 1 December 2026, that every plan bills in AI Credits charged on input, output and cached tokens, so the size of what you send matters as much as the model.
+
+### Copilot prompt files
+
+[skills/credit-budget/prompts/copilot](skills/credit-budget/prompts/copilot/) has `/explain-code`, `/fix-failing-test`, `/write-tests`, `/rename-symbol` and `/summarize-log`, each pinned to a cheaper model you fill in. Setup is in [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md).
+
+### Not measured yet
+
+[evals/copilot-credit-plan.md](evals/copilot-credit-plan.md) is the plan: the same 5 tasks with and without the skills in Copilot, comparing credits per finished task. Until it runs, no saving is claimed.
 
 ## The quality bar
 
@@ -442,6 +470,11 @@ guessproof/
     supervisor/
       SKILL.md              strong model plans and checks, cheaper workers do the legwork
       agents/claude-code/   scout, researcher, runner and editor with pinned models
+      agents/copilot/       the same workers and a supervisor agent for GitHub Copilot
+      SETUP-COPILOT.md      how to fill in the models and where to copy the files
+    credit-budget/
+      SKILL.md              rules for getting more tasks out of a small credit budget
+      prompts/copilot/      routine-job prompt files pinned to a cheaper model
   README.md
 ```
 

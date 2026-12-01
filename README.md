@@ -1,4 +1,4 @@
-<h1 align="center">wellasked</h1>
+<h1 align="center">guessproof</h1>
 
 <p align="center"><strong>Agent skills that remove the guessing.</strong></p>
 
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img src="assets/install.svg" alt="Install every skill: npx skills add shashikantdev3/wellasked" width="640"></a>
+  <a href="#install"><img src="assets/install.svg" alt="Install every skill: npx skills add shashikantdev3/guessproof" width="640"></a>
 </p>
 
 **AI slop** is what you get when a model has to guess: vague prompts, specs that say "robust" and "scalable" with nothing checkable, purple-gradient dashboards, invented facts, agents that push to git without asking. These skills remove the guessing. Each one turns a rough, human ask into something specific enough that any model or coding agent can do it right the first time.
@@ -49,15 +49,15 @@ Real runs, not mockups. Each "after" was produced by Claude Opus 5.5 following t
     <td width="50%"><img src="examples/enterprise-ui/after.png" alt="After: a plain app shell with a users table of name, email, role, status badges, last active and date added, with search and filters"></td>
   </tr>
   <tr>
-    <td align="center">Before (<a href="https://shashikantdev3.github.io/wellasked/examples/enterprise-ui/before.html">try it live</a>)</td>
-    <td align="center">After (<a href="https://shashikantdev3.github.io/wellasked/examples/enterprise-ui/after.html">try it live</a>)</td>
+    <td align="center">Before (<a href="https://shashikantdev3.github.io/guessproof/examples/enterprise-ui/before.html">try it live</a>)</td>
+    <td align="center">After (<a href="https://shashikantdev3.github.io/guessproof/examples/enterprise-ui/after.html">try it live</a>)</td>
   </tr>
 </table>
 
 - The hero banner, made-up KPIs, gradients, glass effects and emoji are gone.
 - A centered card grid became a sortable table, with search and role and status filters kept in the URL.
 - "Delete" behind "Are you sure?" became "Deactivate 4 users", with the count in the dialog and an Undo.
-- Empty, loading, error, no-permission and no-results states, 60 seeded users labeled as sample data, and contrast checked against WCAG 2.2 AA. See each state live: [empty](https://shashikantdev3.github.io/wellasked/examples/enterprise-ui/after.html?state=empty), [loading](https://shashikantdev3.github.io/wellasked/examples/enterprise-ui/after.html?state=loading), [error](https://shashikantdev3.github.io/wellasked/examples/enterprise-ui/after.html?state=error), [no permission](https://shashikantdev3.github.io/wellasked/examples/enterprise-ui/after.html?state=noaccess).
+- Empty, loading, error, no-permission and no-results states, 60 seeded users labeled as sample data, and contrast checked against WCAG 2.2 AA. See each state live: [empty](https://shashikantdev3.github.io/guessproof/examples/enterprise-ui/after.html?state=empty), [loading](https://shashikantdev3.github.io/guessproof/examples/enterprise-ui/after.html?state=loading), [error](https://shashikantdev3.github.io/guessproof/examples/enterprise-ui/after.html?state=error), [no permission](https://shashikantdev3.github.io/guessproof/examples/enterprise-ui/after.html?state=noaccess).
 
 **wellasked** turns this voice-typed ask into a prompt for Codex:
 
@@ -88,10 +88,10 @@ It asks 2 questions, each with a recommended default (how big an export can get,
 
 ```bash
 # every skill in this repo, for the current project
-npx skills add shashikantdev3/wellasked
+npx skills add shashikantdev3/guessproof
 
 # one skill, for all your projects
-npx skills add shashikantdev3/wellasked --skill wellasked -g
+npx skills add shashikantdev3/guessproof --skill wellasked -g
 ```
 
 The CLI asks which agents to install for and knows where each one keeps its skills.
@@ -99,13 +99,13 @@ The CLI asks which agents to install for and knows where each one keeps its skil
 **Claude Code, as a plugin:**
 
 ```text
-/plugin marketplace add shashikantdev3/wellasked
-/plugin install wellasked@wellasked
-/plugin install enterprise-ui@wellasked
-/plugin install prompt-review@wellasked
-/plugin install prompt-port@wellasked
-/plugin install prompt-evals@wellasked
-/plugin install agent-gates@wellasked
+/plugin marketplace add shashikantdev3/guessproof
+/plugin install wellasked@guessproof
+/plugin install enterprise-ui@guessproof
+/plugin install prompt-review@guessproof
+/plugin install prompt-port@guessproof
+/plugin install prompt-evals@guessproof
+/plugin install agent-gates@guessproof
 ```
 
 **By hand:** copy a skill folder, such as `skills/wellasked/`, into your agent's skills folder, for example `~/.claude/skills/wellasked/` for Claude Code.
@@ -388,7 +388,7 @@ Every skill in this repo follows these rules. They are also the checklist for ad
 ## Repository layout
 
 ```text
-wellasked/
+guessproof/
   assets/                   README images, and the social preview with its HTML source
   evals/
     wellasked/              golden set for wellasked: 14 cases, grader questions

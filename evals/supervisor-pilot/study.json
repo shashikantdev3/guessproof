@@ -1,0 +1,34 @@
+{
+  "name": "supervisor-pilot",
+  "model": "claude-opus-5-5",
+  "agent": ["claude", "-p", "{prompt}", "--output-format", "json", "--model", "{model}",
+            "--permission-mode", "acceptEdits",
+            "--allowedTools", "Agent,Bash,Read,Edit,Write,Grep,Glob,WebSearch,WebFetch"],
+  "repeats": 1,
+  "seed": 20261201,
+  "arms": [
+    {"name": "plain"},
+    {"name": "supervisor",
+     "setup": [["claude", "plugin", "marketplace", "add", "shashikantdev3/guessproof"],
+               ["claude", "plugin", "install", "supervisor@guessproof", "--scope", "user"]],
+     "prompt_prefix": "Use the supervisor skill. "}
+  ],
+  "tasks": [
+    {"id": "search-bug-1",
+     "repo": "../../../bench-fixture-ledger",
+     "commit": "5d9509ac5589735682e0380200758cd9fc411ea4",
+     "prompt": "An invoice with a 10% discount and a 5.00 credit on a 100.00 subtotal comes out at 85.50, but it should be 85.00. Find the cause and fix it. Keep the existing tests passing.",
+     "test": ["python", "-m", "unittest", "-q"],
+     "hidden_tests": "hidden/search-bug-1",
+     "hidden_test": ["python", "-m", "unittest", "-q", "tests.test_hidden_order"],
+     "timeout_s": 1200},
+    {"id": "control-1",
+     "repo": "../../../bench-fixture-ledger",
+     "commit": "5d9509ac5589735682e0380200758cd9fc411ea4",
+     "prompt": "parse_issue_date in ledger/dates.py should also accept dates written as YYYY/MM/DD. Invalid dates must still raise ValueError. Keep the existing tests passing.",
+     "test": ["python", "-m", "unittest", "-q"],
+     "hidden_tests": "hidden/control-1",
+     "hidden_test": ["python", "-m", "unittest", "-q", "tests.test_hidden_dates"],
+     "timeout_s": 900}
+  ]
+}

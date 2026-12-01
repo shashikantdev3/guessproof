@@ -200,7 +200,7 @@ For the screens people use all day: admin consoles, data tables, forms, dashboar
 
 - **Your design system first.** It reads the package manifest, tokens and existing screens before choosing anything, and never adds a second component library or icon set.
 - **Every state.** Empty, loading, error, no results, no permission and stale data, for every view.
-- **Accessibility.** WCAG 2.2 AA contrast, full keyboard use, visible focus, targets of at least 24 px, and status never shown by color alone.
+- **Accessibility.** WCAG 2.2 AA contrast, full keyboard use, visible focus, targets of at least 24 px, status never shown by color alone, and every change of state announced to screen readers.
 - **Real data shapes.** Seeded sample data with long names, zeros, nulls and 10,000 rows. Never lorem ipsum or invented KPIs.
 - **Safe actions.** "Delete 3 invoices", not "OK". High-impact actions need the name typed in.
 - **Patterns** for tables, forms, dashboards, record pages and settings: right-aligned numbers with units, filters kept in the URL, one primary button per view, errors that say how to fix them.
@@ -258,7 +258,7 @@ It treats the prompt under review as data, so a prompt that says "ignore previou
 
 ### What you get
 
-A verdict (Ready, Ready after fixes, or Not ready), then a table of findings. Each finding has a severity, the exact quote, the problem and a fix you can paste. Then up to 3 strengths to keep, and what it verified. There is no score out of 10. Reply "fix" for a revised version with every change marked, or "fix 1, 3" for some of the findings.
+A verdict (Ready, Ready after fixes, or Not ready), then a table of findings. Each finding has a severity, the exact quote, how it would fail ("when X, the model does Y") and a fix you can paste. A finding that cannot name a concrete failure is dropped, so a clean prompt can get zero findings. Then up to 3 strengths to keep, and what it verified. There is no score out of 10. Reply "fix" for a revised version with every change marked, or "fix 1, 3" for some of the findings.
 
 "Ready" is a valid verdict. If your prompt already does its job, it says so and does not invent findings, because a change the evidence does not support makes a working prompt worse.
 

@@ -12,6 +12,7 @@ This is not a landing page. Do not try to make it memorable. Make it consistent,
 ## Modes
 Pick the mode from the request:
 - **Build:** you write the UI code. Follow the workflow, then run the review before you deliver.
+  - **Light build:** for a small change (one component, one state, one fix), skip the written spec in Step 4, check at one width, and run only the checklist items the change touches. Say that you used the light build.
 - **Brief:** someone wants a prompt or spec for another agent or design tool. Fill the brief template at the end.
 - **Review:** someone shares existing UI (code, a screenshot or a URL). Run the review checklist and report findings by severity, each with a specific fix. Do not rewrite unless asked.
 
@@ -21,7 +22,7 @@ Pick the mode from the request:
 3. **Consistency over novelty.** The same thing looks and behaves the same everywhere.
 4. **Density with control.** Show useful data above the fold. Offer a compact density for data-heavy screens.
 5. **Every state is designed:** empty, no results, loading, partial, error, no permission, stale data, success. This is the one list of states; the checklist and the brief template refer to it.
-6. **Accessible by default:** WCAG 2.2 AA, full keyboard use, visible focus, real labels, never color alone.
+6. **Accessible by default:** WCAG 2.2 AA, full keyboard use, visible focus, real labels, never color alone. Every change of state is announced to screen readers through a live region: results updated or "no results", loading finished, saved, and errors.
 7. **Real data shapes.** Long names, big numbers, zero, null, 10,000 rows. Never lorem ipsum, and never invented numbers presented as real.
 8. **Safe actions.** Destructive and bulk actions name what they affect and wait for confirmation. Offer undo where you can.
 9. **Plain words.** Labels users already know; errors that say what happened and how to fix it.
@@ -196,7 +197,7 @@ Use these when the project has no design system. When it has one, its values win
 
 ## Review checklist
 Report each finding with a severity, where it is, and the fix:
-- **Blocker:** an accessibility failure, a risk of data loss, a missing state, or an irreversible action without confirmation.
+- **Blocker:** an accessibility failure (including a change of state that screen readers do not hear), a risk of data loss, a missing state, or an irreversible action without confirmation.
 - **Major:** an inconsistency with the design system, a confusing hierarchy, or an unclear error.
 - **Minor:** spacing, alignment or wording.
 
@@ -204,6 +205,7 @@ Check each of these:
 - Can each named task be done without guessing, and in how many steps?
 - Does every view have each state from Principle 5 that applies to it?
 - Does everything work with only the keyboard, with focus visible and in a logical order?
+- Is every change of state (results, no results, loading done, saved, error) announced through a live region?
 - Do text and controls meet the contrast ratios? Is status shown without relying on color?
 - Do numbers align right with units, and are dates in the user's locale and time zone?
 - Does every destructive or bulk action confirm with the object and the count?
@@ -219,7 +221,7 @@ Layout: <pattern and regions>.
 Data: <fields with formats>. Use realistic sample data generated with a fixed seed; never lorem ipsum.
 Actions: primary <action>; secondary <actions>. Destructive and bulk actions confirm with the object and count.
 States: each that applies of empty, no results, loading (skeleton), partial, error (retry), no permission, stale data, success.
-Accessibility: WCAG 2.2 AA, full keyboard use, visible focus, labels on every control, status never by color alone.
+Accessibility: WCAG 2.2 AA, full keyboard use, visible focus, labels on every control, status never by color alone, every change of state announced through a live region.
 Responsive: <desktop from 1280 px | down to 360 px>.
 Never: gradients, glass effects, emoji icons, hero banners, identical card grids, a second component library.
 Done when: each task works end to end with the keyboard, every state can be shown, and the review checklist has no blockers.

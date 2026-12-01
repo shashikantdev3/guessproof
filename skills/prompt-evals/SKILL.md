@@ -37,7 +37,7 @@ Ask at most 3 questions, each with options and a recommended default, only when 
 Otherwise state your assumptions and proceed.
 
 ### Step 3: Write the cases
-Cover every behavior at least once. A typical mix:
+Cover every behavior at least once. Size the set to the prompt: about one case per numbered rule, plus the adversarial and regression cases, and no more than 30. A second case for the same rule must test something the first one does not. A typical mix:
 
 | Category | Share | What it tests |
 |---|---|---|
@@ -56,6 +56,8 @@ Each case has:
 - `why`, one line, when the reason is not obvious.
 
 Make inputs realistic: real-looking names, amounts, typos, formatting noise. A case that only a perfect input passes tests nothing.
+
+**Coverage gate.** Before moving on, go down the numbered rules from Step 1 one by one. Each rule needs at least one case with a check that can decide it. A rule you cannot test goes under Gaps with the reason. Do not deliver while a rule is in neither place.
 
 ### Step 4: Write the checks
 Pick the first check in this list that can decide the case:

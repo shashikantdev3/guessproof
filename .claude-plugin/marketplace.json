@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Agent skills that remove the guessing: rough asks become ready-to-run prompts and specs for any model, prompts get reviewed, tested and ported, coding agents ask before risky actions, and UI briefs become enterprise-grade screens.",
-    "version": "0.9.0"
+    "version": "0.10.0"
   },
   "plugins": [
     {

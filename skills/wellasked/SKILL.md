@@ -105,6 +105,8 @@ Questions usually worth asking:
 - Number the sections of long specs, and refer to them by number ("follow section 5").
 - Keep secrets out of prompts. Tell coding agents never to read, print or store keys.
 - Keep the person's facts accurate. Mark anything you assumed with [assumption].
+- **Facts about a codebase or system:** state one only if you read it in this session, and name the file. Otherwise write it as a check for the agent: "Find how admins are identified (likely in the auth middleware); stop and ask if there is no way." A wrong fact stated with confidence sends the agent down the wrong path.
+- **Irreversible steps:** list every step the task could involve that cannot be undone or is seen by others: push, merge, deploy, delete, publish, upload, send, pay, migrate a shared database. Put "stop and ask" before each one by name. "Be careful with git" is not a gate.
 
 Taste words need criteria too. When the request involves UI or writing, translate them:
 
@@ -128,9 +130,9 @@ Taste words need criteria too. When the request involves UI or writing, translat
 Judge the prompt as an output, in this order. Fix each failure before moving to the next.
 1. **Delivery:** is everything the person asked for there? For shape B, that includes the kickoff and resume prompts.
 2. **Conformance:** only what was asked, in the shape asked for? No extra features, sections or tools.
-3. **Fidelity:** does every fact about the person's situation come from them, or carry [assumption]?
+3. **Fidelity:** does every fact about the person's situation come from them, or carry [assumption]? Was every statement about a codebase read in this session, or written as a check?
 4. **Consistency:** do any two rules contradict each other? Do section numbers and references match?
-5. **Fitness:** could a newcomer with no chat history do the work from the prompt alone? Is done checkable? Is any vague word left without criteria? Is there a gate before every irreversible, costly or public action?
+5. **Fitness:** could a newcomer with no chat history do the work from the prompt alone? Is done checkable? Is any vague word left without criteria? Is there a named "stop and ask" before every irreversible, costly or public step?
 6. **Finish:** no unfilled placeholders, no TODOs, nothing the model would do anyway.
 
 When two versions both pass, prefer the shorter one. A short prompt that is right and exactly shaped beats a longer one with a gap.

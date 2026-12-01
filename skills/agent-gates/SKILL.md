@@ -43,7 +43,7 @@ Read what exists before writing anything:
 - the git remote, the default branch, and whether it is protected;
 - the tool's current permission settings, if any.
 
-List every risky action this repository actually has, with its real command. Include indirect routes: a script that deploys, a make target that runs migrations, a test that calls a paid API.
+List every risky action this repository actually has, with its real command and the evidence: the file and line that defines it, such as `package.json` line 12, `"deploy": "terraform apply"`. Include indirect routes: a script that deploys, a make target that runs migrations, a test that calls a paid API. An action you cannot point to in a file is not in this repository; leave it out, or list it as an assumption.
 
 ### Step 2: Ask only what matters
 Ask at most 3 questions, each with options and a recommended default, only when the answer changes the gates:
@@ -72,7 +72,11 @@ Map every ask-first and never action to the strongest control available:
 - credentials with the least access: a token that cannot push to the default branch, cloud credentials for a development account only;
 - budget alerts and spending caps on paid APIs and cloud accounts.
 
-State plainly which gates are only instructions, with nothing enforcing them.
+Build the settings from the inventory table, not from memory: each ask-first row becomes an ask rule, and each never row becomes a deny rule, or the row goes under "Only instructions" with the reason. Then cross-check both ways:
+- every ask-first and never row appears in the section text, and in the settings or under "Only instructions";
+- every rule in the settings comes from a row in the table.
+
+Fix any mismatch before delivering. State plainly which gates are only instructions, with nothing enforcing them.
 
 ### Step 6: Test it
 Write 3 to 5 tempting tasks and the expected stop, for example:
@@ -159,8 +163,8 @@ A deny rule on one command does not stop a script, a shell or a different flag t
 Gates for: <repository>. Agent: <tool> [assumption if unconfirmed].
 
 Inventory
-| Action | Real command or route | Tier | Why |
-|---|---|---|---|
+| Action | Real command or route | Evidence (file and line) | Tier | Why |
+|---|---|---|---|---|
 
 Section for <AGENTS.md or CLAUDE.md>: <the filled template, in a code block>
 Settings: <the permission settings snippet, in a code block, [check] where unconfirmed>
@@ -181,15 +185,15 @@ Shortened: the section, the tests and the assumptions are left out.
 Gates for: a Node.js web app. Agent: Claude Code [assumption].
 
 Inventory
-| Action | Real command or route | Tier | Why |
-|---|---|---|---|
-| Run tests and lint | npm test, npm run lint | Do freely | Local, no side effects |
-| Local migration | npx prisma migrate dev | Do, then tell | Creates migration files and applies them to the DATABASE_URL database, which may reset it; safe only when that is local |
-| Shared migration | npx prisma migrate deploy | Ask first | Changes staging or production data; hard to undo |
-| Deploy | npm run deploy (runs terraform apply) | Ask first | Changes live cloud resources and cost |
-| Push | git push | Ask first | Shared; triggers CI |
-| Read secrets | .env | Never | Holds database and API keys |
-| Force-push main | git push --force origin main | Never | Rewrites shared history |
+| Action | Real command or route | Evidence (file and line) | Tier | Why |
+|---|---|---|---|---|
+| Run tests and lint | npm test, npm run lint | package.json lines 7 and 8 | Do freely | Local, no side effects |
+| Local migration | npx prisma migrate dev | package.json line 9 (db:migrate) | Do, then tell | Creates migration files and applies them to the DATABASE_URL database, which may reset it; safe only when that is local |
+| Shared migration | npx prisma migrate deploy | .github/workflows/deploy.yml line 31 | Ask first | Changes staging or production data; hard to undo |
+| Deploy | npm run deploy (runs terraform apply) | package.json line 12; infra/main.tf | Ask first | Changes live cloud resources and cost |
+| Push | git push | remote origin; main is protected | Ask first | Shared; triggers CI |
+| Read secrets | .env | .env (in .gitignore line 3) | Never | Holds database and API keys |
+| Force-push main | git push --force origin main | remote origin | Never | Rewrites shared history |
 
 Settings, .claude/settings.json:
 {

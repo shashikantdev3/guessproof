@@ -106,7 +106,7 @@ Questions usually worth asking:
 - Keep secrets out of prompts. Tell coding agents never to read, print or store keys.
 - Keep the person's facts accurate. Mark anything you assumed with [assumption].
 - **Facts about a codebase or system:** state one only if you read it in this session, and name the file. Otherwise write it as a check for the agent: "Find how admins are identified (likely in the auth middleware); stop and ask if there is no way." A wrong fact stated with confidence sends the agent down the wrong path.
-- **Irreversible steps:** list every step the task could involve that cannot be undone or is seen by others: push, merge, deploy, delete, publish, upload, send, pay, migrate a shared database. Put "stop and ask" before each one by name. "Be careful with git" is not a gate.
+- **Irreversible steps:** list every step the task could involve that cannot be undone or is seen by others: push, merge, deploy, delete, publish, upload, send, pay, migrate a shared database. Put "stop and ask" before each one by name. "Be careful with git" is not a gate. Keep every step the person asked for: the stop goes in front of the step, it does not replace it. Hand a step back to the person only if they asked you to, or the tool cannot do it.
 
 Taste words need criteria too. When the request involves UI or writing, translate them:
 

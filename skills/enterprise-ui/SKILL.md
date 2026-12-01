@@ -13,6 +13,7 @@ This is not a landing page. Do not try to make it memorable. Make it consistent,
 Pick the mode from the request:
 - **Build:** you write the UI code. Follow the workflow, then run the review before you deliver.
   - **Light build:** for a small change (one component, one state, one fix), skip the written spec in Step 4, check at one width, and run only the checklist items the change touches. Say that you used the light build.
+  - **Add nothing else.** Build what was asked, with its states and accessibility, and stop. No extra buttons, labels, columns or behavior. Put other ideas in your note as suggestions.
 - **Brief:** someone wants a prompt or spec for another agent or design tool. Fill the brief template at the end.
 - **Review:** someone shares existing UI (code, a screenshot or a URL). Run the review checklist and report findings by severity, each with a specific fix. Do not rewrite unless asked.
 
@@ -68,7 +69,7 @@ Before writing code, write a short spec. In Brief mode, the spec feeds the brief
 Use the patterns below.
 
 ### Step 5: Build or brief
-- **Build:** follow the spec, the foundations and the never-list. Use realistic sample data generated with a fixed seed. Label it as sample data on screen, and never ship it to production.
+- **Build:** follow the spec, the foundations and the never-list. When you generate sample data, use a fixed seed, label it as sample data on screen, and never ship it to production. Data the project already has is not yours to label; leave it as it is.
 - **Brief:** fill the template at the end.
 
 ### Step 6: Review

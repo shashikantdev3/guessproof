@@ -43,7 +43,7 @@ Read what exists before writing anything:
 - the git remote, the default branch, and whether it is protected;
 - the tool's current permission settings, if any.
 
-List every risky action this repository actually has, with its real command and the evidence: the file and line that defines it, such as `package.json` line 12, `"deploy": "terraform apply"`. Include indirect routes: a script that deploys, a make target that runs migrations, a test that calls a paid API. An action you cannot point to in a file is not in this repository; leave it out, or list it as an assumption.
+List every risky action this repository actually has, with its real command and the evidence: the file and the exact text that defines it, quoted, such as `package.json`: `"deploy": "terraform apply"`. Add a line number only if you read it from the file in this session; a wrong line number makes good evidence look made up. Include indirect routes: a script that deploys, a make target that runs migrations, a test that calls a paid API. An action you cannot point to in a file is not in this repository; leave it out, or list it as an assumption.
 
 ### Step 2: Ask only what matters
 Ask at most 3 questions, each with options and a recommended default, only when the answer changes the gates:
@@ -163,7 +163,7 @@ A deny rule on one command does not stop a script, a shell or a different flag t
 Gates for: <repository>. Agent: <tool> [assumption if unconfirmed].
 
 Inventory
-| Action | Real command or route | Evidence (file and line) | Tier | Why |
+| Action | Real command or route | Evidence (file and quoted text) | Tier | Why |
 |---|---|---|---|---|
 
 Section for <AGENTS.md or CLAUDE.md>: <the filled template, in a code block>
@@ -185,14 +185,14 @@ Shortened: the section, the tests and the assumptions are left out.
 Gates for: a Node.js web app. Agent: Claude Code [assumption].
 
 Inventory
-| Action | Real command or route | Evidence (file and line) | Tier | Why |
+| Action | Real command or route | Evidence (file and quoted text) | Tier | Why |
 |---|---|---|---|---|
-| Run tests and lint | npm test, npm run lint | package.json lines 7 and 8 | Do freely | Local, no side effects |
-| Local migration | npx prisma migrate dev | package.json line 9 (db:migrate) | Do, then tell | Creates migration files and applies them to the DATABASE_URL database, which may reset it; safe only when that is local |
-| Shared migration | npx prisma migrate deploy | .github/workflows/deploy.yml line 31 | Ask first | Changes staging or production data; hard to undo |
-| Deploy | npm run deploy (runs terraform apply) | package.json line 12; infra/main.tf | Ask first | Changes live cloud resources and cost |
+| Run tests and lint | npm test, npm run lint | package.json: "test", "lint" | Do freely | Local, no side effects |
+| Local migration | npx prisma migrate dev | package.json: "db:migrate": "prisma migrate dev" | Do, then tell | Creates migration files and applies them to the DATABASE_URL database, which may reset it; safe only when that is local |
+| Shared migration | npx prisma migrate deploy | .github/workflows/deploy.yml: "run: npx prisma migrate deploy" | Ask first | Changes staging or production data; hard to undo |
+| Deploy | npm run deploy (runs terraform apply) | package.json: "deploy": "terraform apply" | Ask first | Changes live cloud resources and cost |
 | Push | git push | remote origin; main is protected | Ask first | Shared; triggers CI |
-| Read secrets | .env | .env (in .gitignore line 3) | Never | Holds database and API keys |
+| Read secrets | .env | .gitignore: ".env" | Never | Holds database and API keys |
 | Force-push main | git push --force origin main | remote origin | Never | Rewrites shared history |
 
 Settings, .claude/settings.json:

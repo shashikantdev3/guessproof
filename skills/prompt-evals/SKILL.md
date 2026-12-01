@@ -57,7 +57,11 @@ Each case has:
 
 Make inputs realistic: real-looking names, amounts, typos, formatting noise. A case that only a perfect input passes tests nothing.
 
+Write every input out in full, or put it in a file under `inputs/`. A case that only describes its input ("notes long enough to need a 120-word summary") cannot be run, and the rule it targets stays untested.
+
 **Coverage gate.** Before moving on, go down the numbered rules from Step 1 one by one. Each rule needs at least one case with a check that can decide it. A rule you cannot test goes under Gaps with the reason. Do not deliver while a rule is in neither place.
+
+**Check the checks.** Run each check, in your head or in code, against the case's own expected output: it must pass. Then against one plausible wrong output: it must fail. A check that fails its own expected answer is broken; for example, a phone-number pattern that also matches the dates the case expects.
 
 ### Step 4: Write the checks
 Pick the first check in this list that can decide the case:

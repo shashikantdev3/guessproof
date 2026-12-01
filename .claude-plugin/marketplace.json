@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Agent skills that remove the guessing: rough asks become ready-to-run prompts and specs for any model, prompts get reviewed, tested and ported, coding agents ask before risky actions, and UI briefs become enterprise-grade screens.",
-    "version": "0.12.0"
+    "version": "0.13.0"
   },
   "plugins": [
     {
@@ -60,6 +60,21 @@
       "strict": false,
       "skills": [
         "./skills/agent-gates"
+      ]
+    },
+    {
+      "name": "supervisor",
+      "description": "Prototype. The main model plans, decides and checks while cheaper worker agents (scout, researcher, runner on Haiku; editor on Sonnet) search code, read docs, run tests and make mechanical edits.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/supervisor"
+      ],
+      "agents": [
+        "./skills/supervisor/agents/claude-code/scout.md",
+        "./skills/supervisor/agents/claude-code/researcher.md",
+        "./skills/supervisor/agents/claude-code/runner.md",
+        "./skills/supervisor/agents/claude-code/editor.md"
       ]
     }
   ]

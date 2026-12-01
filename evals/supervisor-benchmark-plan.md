@@ -47,7 +47,7 @@ Tasks come from a repository with plain local tests, so no Docker is needed. two
 
 ## Two things to fix or confirm first
 
-1. **The twosystems task meter leaves out subagent usage.** `packages/core/src/transcript.ts` skips lines marked `isSidechain`. Measured with the meter alone, the supervisor arm would look cheaper than it is. Either count subagent transcripts in the meter, or use the headless JSON totals for this study.
+1. **The twosystems task meter leaves out subagent usage.** The Claude Code plugin's task meter records only main-loop requests (turns with no agent id), so worker requests are missing. Measured with the meter alone, the supervisor arm would look cheaper than it is. The twosystems session proposes fixing this first; until then, use the headless JSON totals for this study.
 2. **Confirm the headless totals include workers.** In the pilot, check that the per-model breakdown lists Haiku in arm B. If it does not, the totals miss the workers' cost and cannot be used.
 
 ## Decision rule, fixed before any run
@@ -61,7 +61,7 @@ Three runs per arm give wide intervals; a small effect will show as "no clear di
 
 ## Steps
 
-1. **Prerequisites:** Node 22 and the Claude Code CLI on the machine that runs the harness; an API key with a spending cap set in the Console.
+1. **Prerequisites:** Node 22 (installed), the Claude Code CLI on PATH (not yet; only the Desktop app's bundled copy is present), and an API key with a spending cap set in the Console.
 2. **Build the harness** in twosystems: task setup, a run loop, result files, bootstrap intervals.
 3. **Fix the meter**, or rely on the headless totals after the pilot check above.
 4. **Write the 8 tasks** and their hidden tests. Check that each hidden test fails before the fix and passes after a known good fix.

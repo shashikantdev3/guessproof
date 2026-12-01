@@ -1,5 +1,7 @@
 # Supervisor pilot
 
+**Status:** ready, not run. Parked until an API key is available, expected between 6 and 8 December 2026.
+
 The pilot from [the benchmark plan](../supervisor-benchmark-plan.md): 2 tasks, 1 run per arm, 4 runs in all. Its job is to measure the cost per run and to confirm that the workers' cost is counted, before any budget is set for the full study. It runs on the twosystems harness (`bench/` in the twosystems repository).
 
 ## Tasks

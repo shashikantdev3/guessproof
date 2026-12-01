@@ -1,0 +1,22 @@
+{
+  "name": "guessproof",
+  "displayName": "guessproof",
+  "version": "0.15.0",
+  "description": "Eight agent skills that remove the guessing: write, review, test and port prompts, gate risky agent actions, supervise cheaper worker agents, stretch a small credit budget, and build accessible enterprise UI.",
+  "author": {
+    "name": "shashikantdev3",
+    "url": "https://github.com/shashikantdev3"
+  },
+  "homepage": "https://github.com/shashikantdev3/guessproof",
+  "repository": "https://github.com/shashikantdev3/guessproof",
+  "documentationUrl": "https://github.com/shashikantdev3/guessproof#readme",
+  "supportUrl": "https://github.com/shashikantdev3/guessproof/issues",
+  "license": "Apache-2.0",
+  "keywords": ["prompt-engineering", "agent-skills", "prompt-review", "evals", "guardrails", "enterprise-ui", "subagents", "cost"],
+  "agents": [
+    "./skills/supervisor/agents/claude-code/scout.md",
+    "./skills/supervisor/agents/claude-code/researcher.md",
+    "./skills/supervisor/agents/claude-code/runner.md",
+    "./skills/supervisor/agents/claude-code/editor.md"
+  ]
+}

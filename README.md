@@ -102,6 +102,11 @@ The CLI asks which agents to install for and knows where each one keeps its skil
 
 ```text
 /plugin marketplace add shashikantdev3/guessproof
+
+# everything in one plugin
+/plugin install guessproof@guessproof
+
+# or one skill at a time
 /plugin install wellasked@guessproof
 /plugin install enterprise-ui@guessproof
 /plugin install prompt-review@guessproof
@@ -111,6 +116,14 @@ The CLI asks which agents to install for and knows where each one keeps its skil
 /plugin install supervisor@guessproof
 /plugin install credit-budget@guessproof
 ```
+
+**Codex:** ask Codex to install from the repository with its skill installer, for example `$skill-installer install https://github.com/shashikantdev3/guessproof/tree/main/skills/wellasked`.
+
+**Gemini CLI:** `gemini extensions install https://github.com/shashikantdev3/guessproof` (the repository root has a `gemini-extension.json`; not yet tested).
+
+**GitHub Copilot:** copy the skills, and the Copilot agent and prompt files, as [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md) describes.
+
+Where guessproof is listed, and how to list it elsewhere: [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 **By hand:** copy a skill folder, such as `skills/wellasked/`, into your agent's skills folder, for example `~/.claude/skills/wellasked/` for Claude Code.
 
@@ -452,8 +465,13 @@ guessproof/
   evals/
     wellasked/              golden set for wellasked: 14 cases, grader questions
   examples/                 before and after runs of enterprise-ui, wellasked and prompt-review
+  docs/
+    PUBLISHING.md           where guessproof is listed and how to submit it elsewhere
   .claude-plugin/
-    marketplace.json        Claude Code marketplace: one plugin per skill
+    marketplace.json        Claude Code marketplace: the guessproof bundle, plus one plugin per skill
+    plugin.json             makes the repository root one plugin with every skill
+  plugin.json               shared agent-plugins manifest (Codex, VS Code)
+  gemini-extension.json     Gemini CLI extension manifest
   skills/
     wellasked/
       SKILL.md              rough ask to prompt, build spec or system prompt

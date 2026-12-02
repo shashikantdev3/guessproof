@@ -58,7 +58,7 @@ Run tasks 1 and 3, once per arm, as a pilot: 4 runs. Use their cost to size the 
 ## Before running
 
 1. Fill the "Know your meter" table in the credit-budget skill for this account: included models, rates, and where usage shows.
-2. Fill the model placeholders in the Copilot agent and prompt files from the models this account may use.
+2. Check that the models filled in the Copilot agent and prompt files are allowed for this account; change them if not.
 3. Write and check the hidden tests for tasks 4 and 5.
 4. Write the run script: the exact words to type for each task in each arm.
 

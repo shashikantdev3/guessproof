@@ -1,7 +1,7 @@
 ---
 description: Fix one failing test from pasted failure output, on a cheaper model.
 agent: agent
-model: ['<CHEAP_MODEL>']
+model: ['Claude Haiku 5.5 (copilot)', 'GPT-6 Luna (copilot)']
 tools: ['read', 'search', 'edit', 'execute']
 argument-hint: Paste the failing test name and error
 ---

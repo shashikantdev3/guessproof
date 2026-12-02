@@ -1,18 +1,44 @@
 # Supervisor and credit-budget in GitHub Copilot
 
-How to use the supervisor's worker agents and the credit-budget prompt files in GitHub Copilot, with cheaper models pinned. Checked against GitHub's and VS Code's docs on 1 December 2026. Copilot changes often; check again before relying on it.
+How to use the supervisor's worker agents and the credit-budget prompt files in GitHub Copilot, with cheaper models pinned. Checked against GitHub's and VS Code's docs on 2 December 2026. Copilot changes often; check again before relying on it.
 
-## 1. Fill in the models
+## Quick start (Windows, one project)
 
-The files use placeholders. Replace them with model IDs your account or organization allows. Look up each model's rate on the "Models and pricing" page in GitHub's Copilot docs; do not assume which model is cheap.
+From the root of the project you work in, with Git installed:
 
-| Placeholder | Used by | Pick |
-| --- | --- | --- |
-| `<CHEAP_MODEL>` | scout, runner, researcher, and every prompt file | The lowest-rate model that reads code and follows instructions well enough |
-| `<MID_MODEL>` | editor | A mid-rate model that edits reliably |
-| (none) | supervisor | Left unset on purpose: it uses the model you pick in the chat, normally your premium one |
+```powershell
+git clone --depth 1 https://github.com/shashikantdev3/guessproof $env:TEMP\guessproof
+New-Item -ItemType Directory -Force .github\prompts, .github\agents, .github\skills | Out-Null
+Copy-Item $env:TEMP\guessproof\skills\credit-budget\prompts\copilot\*.prompt.md .github\prompts\
+Copy-Item $env:TEMP\guessproof\skills\supervisor\agents\copilot\*.agent.md .github\agents\
+Copy-Item -Recurse -Force $env:TEMP\guessproof\skills\credit-budget, $env:TEMP\guessproof\skills\supervisor .github\skills\
+```
 
-`model:` takes a list. Add a second model as a fallback, for example `['<CHEAP_MODEL>', '<OTHER_CHEAP_MODEL>']`. With `model-policy: required`, the agent uses only the listed models.
+On macOS or Linux, use the same paths with `/` and `cp`. Then, in VS Code:
+
+1. In the chat's model picker, make a cheaper model your default (see the rates in the credit-budget skill). Pick a premium model only for the tasks that need it.
+2. Add these to your user settings (`Ctrl+Shift+P`, "Preferences: Open User Settings (JSON)"):
+
+   ```json
+   "chat.agent.maxRequests": 10,
+   "chat.subagents.showCreditUsage": true
+   ```
+
+   The first caps how many requests one agent turn can make (the default is 25). The second shows what subagents cost.
+3. Type `/` in chat to see the prompt files, and pick **supervisor** in the agent picker for a larger task.
+
+## 1. The models
+
+The files come with models filled in, each with a fallback. Change them if your organization does not allow these models: the model picker shows which ones you have. Names use the form `<model name> (copilot)`, as in the picker.
+
+| Role | Used by | Filled in | Rate per million tokens, input / output |
+| --- | --- | --- | --- |
+| Cheaper | scout, runner, researcher, and every prompt file except `/plan-big-task` | `Claude Haiku 5.5`, then `GPT-6 Luna` | $0.10 / $0.50 each |
+| Mid | editor | `Claude Sonnet 5.5`, then `GPT-6.1 Terra` | $2 / $10, and $1 / $5 |
+| Premium | `/plan-big-task` | `Claude Opus 5.5`, then `Claude Sonnet 5.5` | $4 / $20 |
+| (none) | supervisor | Left unset on purpose: it uses the model you pick in the chat | |
+
+Rates are from GitHub's "Models and pricing" page on 2 December 2026. `model:` is an ordered list; with `model-policy: required` (the worker agents), the agent uses only the listed models.
 
 ## 2. Copy the files
 
@@ -29,6 +55,7 @@ With Node.js, `npx skills add shashikantdev3/guessproof --skill supervisor --ski
 ## 3. Use them
 
 - Pick **supervisor** in the agent picker for a larger task. It hands search, test runs, docs lookups and bulk edits to the workers on their pinned models.
+- For a large job (a decomposition, a migration, a new module), type `/plan-big-task` once, then `/do-next-step` in a new chat for each step.
 - Type `/explain-code`, `/fix-failing-test`, `/write-tests`, `/rename-symbol` or `/summarize-log` for routine jobs on the cheaper model.
 - Follow the credit-budget skill's checklist before each task, and keep its log.
 
@@ -45,5 +72,10 @@ With Node.js, `npx skills add shashikantdev3/guessproof --skill supervisor --ski
 | The same model rule in VS Code's newer Copilot harness, the CLI and the cloud agent | Not confirmed | The pages do not say |
 | Prompt files run only in the Local harness, which VS Code plans to remove in February 2027 | Confirmed | VS Code prompt files page, dated 25 Nov 2026 |
 | Billing: AI Credits since 1 June 2026, 1 credit = $0.01, charged on input, output and cached tokens at the model's rate; subagents make their own billed requests | Confirmed | GitHub changelog, 1 June 2026; GitHub "Models and pricing"; VS Code subagents page |
+| Code completions and next edit suggestions are not billed in credits | Confirmed | GitHub "Usage-based billing for organizations and enterprises" |
+| Model names in `model:` use the form `<model name> (copilot)` | Confirmed | VS Code custom agent file reference |
+| Auto model selection gives a 10% discount on paid plans | Confirmed, but GitHub's list of surfaces for the discount does not name VS Code | GitHub "Auto model selection" |
+| Per-turn and per-session credit cost shows on hover; monthly use in the status bar dashboard | Confirmed | VS Code "Optimize AI credit usage", 2 Dec 2026 |
+| `chat.agent.maxRequests` (default 25) and `chat.subagents.showCreditUsage` | Confirmed | VS Code AI settings reference; VS Code subagents page |
 
 None of this has been run against a real Copilot account yet. See `evals/copilot-credit-plan.md` for how it will be measured.

@@ -1,7 +1,7 @@
 ---
 description: Read-only code finder for the supervisor. Finds definitions, callers, config and tests, and returns paths, line numbers and short quotes. Never edits.
 tools: ['read', 'search']
-model: ['<CHEAP_MODEL>']
+model: ['Claude Haiku 5.5 (copilot)', 'GPT-6 Luna (copilot)']
 model-policy: required
 ---
 

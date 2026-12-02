@@ -1,7 +1,7 @@
 ---
 description: Mechanical editor for the supervisor. Applies an exact, fully specified change such as a rename across files or one pattern. Never makes design decisions, runs commands or touches git.
 tools: ['read', 'search', 'edit']
-model: ['<MID_MODEL>']
+model: ['Claude Sonnet 5.5 (copilot)', 'GPT-6.1 Terra (copilot)']
 model-policy: required
 ---
 

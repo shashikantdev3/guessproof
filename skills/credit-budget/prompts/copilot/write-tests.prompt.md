@@ -1,7 +1,7 @@
 ---
 description: Write unit tests for attached code that already works, on a cheaper model.
 agent: agent
-model: ['<CHEAP_MODEL>']
+model: ['Claude Haiku 5.5 (copilot)', 'GPT-6 Luna (copilot)']
 tools: ['read', 'search', 'edit', 'execute']
 argument-hint: The file or function to test
 ---

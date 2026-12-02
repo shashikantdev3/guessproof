@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "guessproof",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Eight agent skills that remove the guessing: write, review, test and port prompts, gate risky agent actions, supervise cheaper worker agents, stretch a small credit budget, and build accessible enterprise UI."
 }

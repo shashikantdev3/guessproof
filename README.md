@@ -81,8 +81,8 @@ It asks 2 questions, each with a recommended default (how big an export can get,
 | [prompt-port](skills/prompt-port/SKILL.md) | Moves a working prompt to a new model, vendor or tool (frontier to small local model, chat to reasoning model, chat prompt to coding agent) and ports agent files between tools (CLAUDE.md, AGENTS.md, Cursor rules, Copilot instructions). Every source instruction gets a row in a change ledger, and it writes equivalence tests. | Available |
 | [prompt-evals](skills/prompt-evals/SKILL.md) | Writes a small golden set and pass/fail checks for any prompt or agent, with no framework or vendor needed. Every case traces to a rule in the prompt, code checks come before model graders, and it never reports a pass rate it did not run. | Available |
 | [agent-gates](skills/agent-gates/SKILL.md) | Writes the "ask before you act" section of AGENTS.md or CLAUDE.md from the repository's real commands (pushes, deletes, migrations, deploys, cloud changes, sign-ins, spending), plus the permission settings that enforce it. Says plainly which gates are only instructions. | Available |
-| [supervisor](skills/supervisor/SKILL.md) | Runs a larger task as a supervisor: the main model plans, decides, writes the hard parts and checks every result, while cheaper worker agents search code, read docs, run tests and make mechanical edits. Ships Haiku and Sonnet workers for Claude Code, and worker agents for GitHub Copilot with the models left for you to fill in. Never claims a saving it did not measure. | Prototype |
-| [credit-budget](skills/credit-budget/SKILL.md) | Gets more tasks done from a small budget of credits or premium requests: the cheapest model that can do each task, one complete prompt, tests run in the terminal first, small context, capped agent loops, and a log of what each task cost. Ships Copilot prompt files for routine jobs on a cheaper model. | Available, not yet measured |
+| [supervisor](skills/supervisor/SKILL.md) | Runs a larger task as a supervisor: the main model plans, decides, writes the hard parts and checks every result, while cheaper worker agents search code, read docs, run tests and make mechanical edits. Ships Haiku and Sonnet workers for Claude Code, and worker agents for GitHub Copilot with cheaper models filled in. Never claims a saving it did not measure. | Prototype |
+| [credit-budget](skills/credit-budget/SKILL.md) | Gets more tasks done from a small budget of credits: the cheapest model that can do each task as the default, large jobs planned once on a strong model and done step by step on a cheap one, one complete prompt, tests run in the terminal first, small context and tool lists, capped agent loops, and a log of what each task cost. Ships Copilot prompt files with the models filled in, and current Copilot rates. | Available, not yet measured |
 
 ## Install
 
@@ -415,7 +415,7 @@ The strongest model stays in charge and cheaper models do the legwork. The super
 
 In Claude Code, `/plugin install supervisor@guessproof` installs the skill and the four agents with their models pinned. Two things still change the model: a model passed when a worker is started (the skill tells the supervisor not to), and the `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` setting, which puts every subagent on one model. In other tools the skill works as instructions; the agent files in [skills/supervisor/agents/claude-code](skills/supervisor/agents/claude-code/) can be ported to Codex or Cursor agent files with prompt-port.
 
-In GitHub Copilot, copy the ready-made worker agents from [skills/supervisor/agents/copilot](skills/supervisor/agents/copilot/) and fill in the model names your account allows. [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md) has the steps and says which parts of Copilot's behavior the docs confirm and which they do not.
+In GitHub Copilot, copy the ready-made worker agents from [skills/supervisor/agents/copilot](skills/supervisor/agents/copilot/). Cheaper models are filled in, with fallbacks; change them if your organization does not allow them. [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md) has the steps and says which parts of Copilot's behavior the docs confirm and which they do not.
 
 ### Why "prototype"
 
@@ -423,23 +423,24 @@ Published results are mixed. Delegation clearly saves on reading, searching and 
 
 ## credit-budget
 
-For anyone fitting several tasks into a small allowance of credits or premium requests. Most of a small budget goes on four things: a premium model on a task a cheaper one could finish, a vague first prompt followed by follow-ups, agent loops that rerun tests you could run yourself, and context full of files and logs the task does not need.
+For anyone fitting a month of work into a small allowance of credits. Most of a small budget goes on five things: a premium model left as the default for every task, a vague first prompt followed by follow-ups, one long chat that resends its whole history with every request, agent loops that rerun tests you could run yourself, and context full of files, tools and logs the task does not need.
 
 ### The rules
 
-1. **Pick the model per task.** Cheaper models to read, search, explain and make small edits; a premium model for design and hard bugs. Start cheap and step up once, in a new chat, because switching models mid-chat throws away the cache.
-2. **Send one complete prompt:** goal, exact files, constraints, a "done when" you can check. Use wellasked when the ask is still rough.
-3. **Run scripts first.** Run tests, linters and type checks in the terminal, and paste only the failing lines.
-4. **Keep the context small.** Exact files, a new chat per task, never a whole log.
-5. **Batch and reuse.** Related small asks go in one prompt; routine jobs go in saved prompt files with a cheaper model pinned.
-6. **Cap agent loops,** and keep small tasks out of subagents, which cost tokens too.
-7. **Log every task:** model, credits before and after, and whether it got done.
+1. **Pick the model per task, and make the cheap one the default.** Cheaper models to read, search, explain, test and make small edits; a premium model for design and hard bugs. Start cheap and step up once, in a new chat, because switching models mid-chat throws away the cache.
+2. **Plan large jobs once, then one step per chat.** A decomposition or migration is planned once on a premium model into small, checkable steps, and each step runs in a fresh chat on a cheaper model.
+3. **Send one complete prompt:** goal, exact files, constraints, a "done when" you can check. Use wellasked when the ask is still rough.
+4. **Run scripts first.** Run tests, linters and type checks in the terminal, and paste only the failing lines.
+5. **Keep the context small.** Exact files, a new chat per task, only the tools the task needs, short always-on instruction files, never a whole log.
+6. **Batch and reuse.** Related small asks go in one prompt; routine jobs go in saved prompt files with a cheaper model pinned.
+7. **Cap agent loops,** and keep small tasks out of subagents, which cost tokens too.
+8. **Watch the meter and log every task:** model, credits before and after, and whether it got done.
 
-It starts with a "know your meter" table to fill from your plan's own billing page. For GitHub Copilot it notes, as of 1 December 2026, that every plan bills in AI Credits charged on input, output and cached tokens, so the size of what you send matters as much as the model.
+It also has an "already low this month" checklist, and a "know your meter" table to fill from your plan's own billing page. For GitHub Copilot it gives the rates as of 2 December 2026: every plan bills in AI Credits on tokens, Claude Haiku 5.5 and GPT-6 Luna cost about a fortieth of Claude Opus 5.5, code completions are free, and one code review on Max costs about 1,000 credits.
 
 ### Copilot prompt files
 
-[skills/credit-budget/prompts/copilot](skills/credit-budget/prompts/copilot/) has `/explain-code`, `/fix-failing-test`, `/write-tests`, `/rename-symbol` and `/summarize-log`, each pinned to a cheaper model you fill in. Setup is in [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md).
+[skills/credit-budget/prompts/copilot](skills/credit-budget/prompts/copilot/) has `/plan-big-task` (premium, once per large job) and `/do-next-step`, plus `/explain-code`, `/fix-failing-test`, `/write-tests`, `/rename-symbol` and `/summarize-log`, each pinned to a cheaper model with a fallback. [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md) has a copy-paste quick start.
 
 ### Not measured yet
 
@@ -489,10 +490,10 @@ guessproof/
       SKILL.md              strong model plans and checks, cheaper workers do the legwork
       agents/claude-code/   scout, researcher, runner and editor with pinned models
       agents/copilot/       the same workers and a supervisor agent for GitHub Copilot
-      SETUP-COPILOT.md      how to fill in the models and where to copy the files
+      SETUP-COPILOT.md      quick start, the models, and where to copy the files
     credit-budget/
       SKILL.md              rules for getting more tasks out of a small credit budget
-      prompts/copilot/      routine-job prompt files pinned to a cheaper model
+      prompts/copilot/      plan-then-step and routine-job prompt files, models pinned
   README.md
 ```
 

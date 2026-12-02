@@ -1,7 +1,7 @@
 ---
 description: Docs and web reader for the supervisor. Answers one factual question from official sources, with quotes, URLs and dates. Never edits files.
 tools: ['web', 'read']
-model: ['<CHEAP_MODEL>']
+model: ['Claude Haiku 5.5 (copilot)', 'GPT-6 Luna (copilot)']
 model-policy: required
 ---
 

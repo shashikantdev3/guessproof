@@ -1,7 +1,7 @@
 ---
 description: Explain the attached code in plain words, on a cheaper model.
 agent: ask
-model: ['<CHEAP_MODEL>']
+model: ['Claude Haiku 5.5 (copilot)', 'GPT-6 Luna (copilot)']
 argument-hint: The file or symbol to explain
 ---
 

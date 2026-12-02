@@ -1,7 +1,7 @@
 ---
 description: Summarize an attached log or long output into the few lines that matter, on a cheaper model.
 agent: ask
-model: ['<CHEAP_MODEL>']
+model: ['Claude Haiku 5.5 (copilot)', 'GPT-6 Luna (copilot)']
 argument-hint: Attach the log file
 ---
 

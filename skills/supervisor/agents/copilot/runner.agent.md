@@ -1,7 +1,7 @@
 ---
 description: Command runner for the supervisor. Runs the exact build, test, lint or type-check commands it is given and reports the failing output. Never installs, pushes, deploys or edits.
 tools: ['execute', 'read', 'search']
-model: ['<CHEAP_MODEL>']
+model: ['Claude Haiku 5.5 (copilot)', 'GPT-6 Luna (copilot)']
 model-policy: required
 ---
 

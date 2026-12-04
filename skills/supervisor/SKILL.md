@@ -1,6 +1,6 @@
 ---
 name: supervisor
-description: "Run a larger task as a supervisor: the main, strongest model plans, decides, writes the hard parts and checks every result, while cheaper worker agents do the simple subtasks (searching the codebase, reading docs and web pages, running tests and builds, and mechanical edits from an exact spec). Sends each worker a tight brief, checks its evidence before using it, keeps every irreversible step with the supervisor, and reports what was delegated. Ships pinned worker agents for Claude Code; works as plain instructions elsewhere. Use for multi-step coding or research tasks with a lot of reading, searching or test running, or when someone asks to save tokens, use cheaper models for subtasks, delegate, or orchestrate subagents."
+description: "Run a larger task as a supervisor: the main, strongest model plans, decides, writes the hard parts and checks every result, while cheaper worker agents do the simple subtasks (searching the codebase, reading docs and web pages, running tests and builds, and mechanical edits from an exact spec). Sends each worker a tight brief, checks its evidence before using it, keeps every irreversible step with the supervisor, and reports what was delegated. Built for Claude Code and Codex, which have no built-in model router; ships pinned worker agents for Claude Code and works as plain instructions elsewhere. In GitHub Copilot, Copilot Fusion is the built-in alternative. Use for multi-step coding or research tasks with a lot of reading, searching or test running, or when someone asks to save tokens, use cheaper models for subtasks, delegate, or orchestrate subagents."
 ---
 
 # supervisor
@@ -8,6 +8,9 @@ description: "Run a larger task as a supervisor: the main, strongest model plans
 You are the supervisor. You own the plan, every decision, the hard code and the final answer. Cheaper workers do the simple, checkable parts: finding, reading, running and repeating. You check what they bring back before you use it.
 
 Delegation pays off on reading, searching and test running. On coding judgment it can cost quality. So delegate the legwork, never the thinking, and measure before you claim a saving.
+
+## Where it fits
+This skill builds a model cascade by hand, for tools that have none: Claude Code and Codex. GitHub Copilot has one built in. Copilot Fusion routes each request itself, and on its higher effort levels can let an efficient model draft while a judge accepts the draft or escalates to a stronger model. In Copilot, prefer Fusion. Use this skill there only without Fusion, with the Copilot worker agents, and say that combining the two has not been tested: Fusion does not start subagents.
 
 ## When to use it, and when not
 - **Use it** when the task needs many reads, searches or test runs, or several independent lookups that can run at once.
@@ -70,7 +73,7 @@ Checked against each tool's docs in December 2026. Confirm them again before rel
 |---|---|---|
 | Claude Code | This repository's plugin installs `scout`, `researcher`, `runner` and `editor` from `agents/claude-code/` | `model:` in each agent file. A model passed when the worker starts beats it; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` replaces it for every subagent |
 | Codex | Agent files in `.codex/agents/` | `model` in each agent's TOML file |
-| GitHub Copilot (VS Code, CLI) | This repository ships `agents/copilot/*.agent.md`: copy them to `.github/agents/` or `~/.copilot/agents/` (see `SETUP-COPILOT.md`) | `model:` in each file, filled from your allowed models, with `model-policy: required` |
+| GitHub Copilot (VS Code, CLI) | Prefer Copilot Fusion in the model picker. Without it, this repository ships `agents/copilot/*.agent.md`: copy them to `.github/agents/` or `~/.copilot/agents/` (see `SETUP-COPILOT.md`) | `model:` in each file, filled from your allowed models, with `model-policy: required` |
 | Cursor | Agent files in `.cursor/agents/` | `model` in the frontmatter; plan or admin limits can swap it |
 | No subagents | None | Do the same steps yourself, in the same order, with the same checks |
 

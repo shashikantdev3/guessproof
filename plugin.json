@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "guessproof",
-  "version": "0.16.0",
-  "description": "Eight agent skills that remove the guessing: write, review, test and port prompts, gate risky agent actions, supervise cheaper worker agents, stretch a small credit budget, and build accessible enterprise UI."
+  "version": "0.17.0",
+  "description": "Agent skills so your AI agent asks instead of guessing: it asks for the facts only you know and stops for your OK before risky actions. Also reviews, tests and ports prompts, builds accessible enterprise UI, supervises cheaper worker agents in Claude Code and Codex, and plans work around a small credit budget."
 }

@@ -12,7 +12,7 @@ Nothing here has been submitted.
 | Anthropic directory (claude.ai, Cowork, Claude Code) | Ready to submit; needs your account | Submit the `guessproof` bundle plugin at claude.ai/directory/manage |
 | skills.sh | Automatic | Nothing; it lists repositories once people run `npx skills add` |
 | agentskills.io | Not possible | It hosts the spec, not a directory |
-| GitHub Copilot: awesome-copilot | Ready after a release tag; needs your account | File the external-plugin issue form, pinned to `v0.16.0` and its commit |
+| GitHub Copilot: awesome-copilot | Ready after a release tag; needs your account | File the external-plugin issue form, pinned to `v0.17.0` and its commit |
 | VS Code agent plugins | Works now | Nothing to submit; users install from the repository URL |
 | VS Code Marketplace | Not worth it now | Needs a full VS Code extension, a publisher account and Microsoft's terms |
 | OpenAI Codex `$skill-installer` | Works now | Nothing; users install from the repository URL |
@@ -29,9 +29,9 @@ Nothing here has been submitted.
 
    ```powershell
    cd D:\Github_Repos\guessproof
-   git tag v0.16.0
-   git push origin v0.16.0
-   git rev-parse v0.16.0
+   git tag v0.17.0
+   git push origin v0.17.0
+   git rev-parse v0.17.0
    ```
 
 3. **Free a topic slot** for `gemini-cli-extension`. GitHub allows 20 topics and the repository has 20; dropping `prompt-generator` is the least costly.
@@ -59,7 +59,7 @@ Keep the `version` the same in all four files and raise it with every release.
 | --- | --- |
 | Repository | `shashikantdev3/guessproof` |
 | Plugin path | `.` (the repository root) |
-| Branch or tag | `v0.16.0` |
+| Branch or tag | `v0.17.0` |
 | Listing name and description | Taken from `plugin.json` and the README |
 | Data handling | The plugin collects no data, makes no network calls of its own, and has no MCP servers, hooks or scripts. It is instructions (SKILL.md) and four subagent definitions |
 | Contact email | <your contact email> |
@@ -75,15 +75,15 @@ Keep the `version` the same in all four files and raise it with every release.
 
 **awesome-copilot.** Copilot's built-in default marketplace. Third-party plugins come in through an issue form, not a pull request: "Do not open a pull request that directly adds a third-party plugin to `plugins/external.json`." The plugin must come from GitHub, pinned to a tag and a full 40-character commit hash ([CONTRIBUTING.md](https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md)). Copying the skills themselves into the repository by pull request is also possible, but it duplicates them and needs that repository's build and validate scripts.
 
-**Your step.** After tagging `v0.16.0`, open the external-plugin issue form in github/awesome-copilot and give:
+**Your step.** After tagging `v0.17.0`, open the external-plugin issue form in github/awesome-copilot and give:
 
 | Field | Answer |
 | --- | --- |
 | Plugin name | guessproof |
 | Repository | https://github.com/shashikantdev3/guessproof |
-| Tag | v0.16.0 |
-| Commit | the hash from `git rev-parse v0.16.0` |
-| Description | Eight agent skills that remove the guessing: write, review, test and port prompts, gate risky agent actions, supervise cheaper worker agents, stretch a small credit budget, and build accessible enterprise UI. |
+| Tag | v0.17.0 |
+| Commit | the hash from `git rev-parse v0.17.0` |
+| Description | Agent skills so your AI agent asks instead of guessing: it asks for the facts only you know and stops for your OK before risky actions. Also reviews, tests and ports prompts, builds accessible enterprise UI, supervises cheaper worker agents in Claude Code and Codex, and plans work around a small credit budget. |
 
 **VS Code agent plugins.** "A plugin marketplace is a Git repository containing a catalog of plugin definitions" ([VS Code docs](https://code.visualstudio.com/docs/copilot/customization/agent-plugins), dated 25 Nov 2026). Users can install straight from the repository URL; VS Code also reads `.claude-plugin/plugin.json`. Nothing to submit.
 
@@ -99,7 +99,7 @@ Keep the `version` the same in all four files and raise it with every release.
 
 ```powershell
 cd D:\Github_Repos\guessproof
-git archive --format=zip -o guessproof-0.16.0.zip v0.16.0
+git archive --format=zip -o guessproof-0.17.0.zip v0.17.0
 ```
 
 Use the same description as above. Answer the policy questions yourself.
@@ -129,7 +129,7 @@ Use the same description as above. Answer the policy questions yourself.
 One line for any of them:
 
 ```text
-- [guessproof](https://github.com/shashikantdev3/guessproof) - Eight agent skills that remove the guessing: write, review, test and port prompts, gate risky agent actions, supervise cheaper worker agents, stretch a small credit budget, and build accessible enterprise UI.
+- [guessproof](https://github.com/shashikantdev3/guessproof) - Agent skills so your AI agent asks instead of guessing: it asks for the facts only you know and stops for your OK before risky actions. Also reviews, tests and ports prompts, builds accessible enterprise UI, supervises cheaper worker agents in Claude Code and Codex, and plans work around a small credit budget.
 ```
 
 Match each list's own line format before submitting.

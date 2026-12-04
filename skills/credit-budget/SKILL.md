@@ -1,6 +1,6 @@
 ---
 name: credit-budget
-description: "Get more tasks done from a small AI coding budget (GitHub Copilot AI Credits, or any plan billed per request or per token). Picks the cheapest model that can do each task and makes it the default, plans large jobs (decompositions, migrations, new modules) once on a strong model and runs each step on a cheap one, turns the ask into one complete prompt, runs tests in the terminal first so only failing lines go to the model, keeps context and tools small, caps agent loops, and logs what each task cost. Use when someone is short on credits, has burned most of a month's allowance, asks how to spend fewer, or wants a budget plan for a set of tasks."
+description: "Plan AI coding work around a small budget (GitHub Copilot AI Credits, or any plan billed per request or per token). Chooses the model, or the Copilot Fusion effort level, each task needs and keeps the cheaper choice as the default, plans large jobs (decompositions, migrations, new modules) once on a strong model and runs each step on a cheap one, turns the ask into one complete prompt, runs tests in the terminal first so only failing lines go to the model, keeps context and tools small, caps agent loops, and logs what each task cost. Use when someone is short on credits, has burned most of a month's allowance, asks how to spend fewer, or wants a budget plan for a set of tasks."
 ---
 
 # credit-budget
@@ -35,8 +35,9 @@ Fill this once, from your plan's own billing page or settings. Do not guess; the
 | Claude Haiku 5.5 (up to 100K tokens per request) | 0.10 | 0.50 | 1/40 |
 | GPT-6 Luna | 0.10 | 0.50 | 1/40 |
 
-  The same work on Claude Haiku 5.5 costs about a fortieth of Claude Opus 5.5. Above 100K tokens in one request, Haiku 5.5's rate rises fivefold, so keep its context small.
+  Per token, Claude Haiku 5.5 costs a fortieth of Claude Opus 5.5. What a whole task costs also depends on how many tokens it takes and whether it finishes, which this skill has not measured. Above 100K tokens in one request, Haiku 5.5's rate rises fivefold, so keep its context small.
 - **History is resent.** A long chat carries its whole history into every new request. Cached tokens cost about a tenth of normal input, but they still add up.
+- **Copilot Fusion.** A model-picker option that routes each request itself, at an effort level you choose: Standard (one model per task, for everyday work), High or Max (can add a cheaper draft checked by a judge, or reviews by other models, so a task may use more credits). Each model it uses is billed at its own rate; through 31 December 2026, paid plans get 30% off model costs with Fusion. It does not start subagents.
 - **Auto.** Choosing Auto in the model picker gives a 10% discount on paid plans and bills at the model it picks. GitHub's page lists the surfaces where the discount applies; check that your editor is on it.
 - **Outside chat.** Copilot code review costs about $0.25 a review on Lite, $1.50 on Balanced and $10 on Max (GitHub's estimates): one Max review is about 1,000 credits. The cloud agent uses credits plus compute.
 
@@ -54,7 +55,9 @@ Rates change: open the "Models and pricing" page in GitHub's Copilot docs before
 | Design, architecture, a bug you cannot explain, security-sensitive code | A premium model |
 | A large job: decomposition, migration, a new module | Plan once on a premium model, then each step on a cheaper one (rule 2) |
 
-Set the model picker's default to the cheaper model, so a premium model is a choice you make, not the one you forget is on. Start cheap and step up once, with what the cheap attempt learned. Never start a task on a premium model "to be safe".
+**In GitHub Copilot with Fusion,** this rule becomes a choice of effort level, not of model: use Fusion Standard by default and pick Fusion High or Max only for the rows above that need a premium model. Fusion does the per-request routing; these rules still decide how much you send and how often. Whether Fusion Standard with these rules costs less than Fusion Max without them has not been measured (see `evals/fusion-plan.md` in the guessproof repository).
+
+Without Fusion, set the model picker's default to the cheaper model, so a premium model is a choice you make, not the one you forget is on. Start cheap and step up once, with what the cheap attempt learned. Never start a task on a premium model "to be safe".
 
 Pick the model when you start the chat and keep it for that chat: switching models mid-chat throws away the cache, so the next request pays for the whole history again. To step up, start a new chat on the premium model and paste a short summary of what the cheap attempt found.
 
@@ -112,7 +115,7 @@ After 10 tasks, look at the log: which tasks used the most, and did any premium 
 
 ## Already low this month
 1. Read where you stand: the share used, the days left, and what your organization does at zero (blocked, or billed).
-2. Switch the default model to a cheaper one now (rule 1). This one change matters most if a premium model was the default.
+2. Switch the default to a cheaper model, or to Fusion Standard, now (rule 1). If a premium model or Fusion Max was the default, this is the first change to make.
 3. List the work left this month. Mark the few tasks that truly need a premium model; everything else runs cheap.
 4. Split the remaining credits across those tasks, and keep about a fifth back for a surprise bug.
 5. Turn large jobs into a plan and steps (rule 2) before spending anything on them.
@@ -131,10 +134,10 @@ After 10 tasks, look at the log: which tasks used the most, and did any premium 
 | `/rename-symbol` | Cheaper | Rename across a folder |
 | `/summarize-log` | Cheaper | The few lines of a log that matter |
 
-The models are filled in with fallbacks; change them if your organization does not allow them. Setup is in the supervisor skill's `SETUP-COPILOT.md`.
+The models are filled in with fallbacks; change them if your organization does not allow them. A pinned model takes the place of the one in the picker, so these files run on their own model even when Fusion is selected. Setup is in the supervisor skill's `SETUP-COPILOT.md`.
 
 ## Before you send: checklist
-1. Is this the cheapest model that can do it? Is the cheap model my default?
+1. Is this the cheapest model, or the lowest Fusion effort level, that can do it? Is that my default?
 2. Is it one complete prompt, with files and a "done when"?
 3. Did you run the tests yourself and paste only the failures?
 4. Is this a new chat, with only the files and tools the task needs?
@@ -145,7 +148,7 @@ When asked to plan a task or a set of tasks:
 
 ```text
 Task: <one line>
-Model: <cheaper or premium, and why>
+Model: <cheaper or premium, or the Fusion effort level, and why>
 Run first: <commands to run in the terminal before asking>
 Attach: <exact files>
 Prompt: <the one complete prompt>

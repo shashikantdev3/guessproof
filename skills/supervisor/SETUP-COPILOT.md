@@ -1,6 +1,8 @@
 # Supervisor and credit-budget in GitHub Copilot
 
-How to use the supervisor's worker agents and the credit-budget prompt files in GitHub Copilot, with cheaper models pinned. Checked against GitHub's and VS Code's docs on 2 December 2026. Copilot changes often; check again before relying on it.
+How to use the supervisor's worker agents and the credit-budget prompt files in GitHub Copilot, with cheaper models pinned. Checked against GitHub's and VS Code's docs on 4 December 2026. Copilot changes often; check again before relying on it.
+
+**Copilot Fusion first.** Copilot now has a built-in router, Copilot Fusion, in the model picker. It chooses the models for each request at the effort level you pick (Standard, High or Max) and bills each model it uses at its own rate. If Fusion is available to you, use Fusion Standard as your default and you may not need the worker agents at all. The credit-budget skill and its prompt files still apply: they decide how much you send and how often, which Fusion does not. Fusion does not start subagents, and using it with the worker agents below has not been tested.
 
 ## Quick start (Windows, one project)
 
@@ -16,7 +18,7 @@ Copy-Item -Recurse -Force $env:TEMP\guessproof\skills\credit-budget, $env:TEMP\g
 
 On macOS or Linux, use the same paths with `/` and `cp`. Then, in VS Code:
 
-1. In the chat's model picker, make a cheaper model your default (see the rates in the credit-budget skill). Pick a premium model only for the tasks that need it.
+1. In the chat's model picker, make Fusion Standard your default, or a cheaper model if Fusion is not available (see the rates in the credit-budget skill). Pick Fusion High or Max, or a premium model, only for the tasks that need it.
 2. Add these to your user settings (`Ctrl+Shift+P`, "Preferences: Open User Settings (JSON)"):
 
    ```json
@@ -72,6 +74,7 @@ With Node.js, `npx skills add shashikantdev3/guessproof --skill supervisor --ski
 | The same model rule in VS Code's newer Copilot harness, the CLI and the cloud agent | Not confirmed | The pages do not say |
 | Prompt files run only in the Local harness, which VS Code plans to remove in February 2027 | Confirmed | VS Code prompt files page, dated 25 Nov 2026 |
 | Billing: AI Credits since 1 June 2026, 1 credit = $0.01, charged on input, output and cached tokens at the model's rate; subagents make their own billed requests | Confirmed | GitHub changelog, 1 June 2026; GitHub "Models and pricing"; VS Code subagents page |
+| Copilot Fusion: effort levels Standard (one model per task), High and Max; patterns Single, Cascade and Critique; each model billed at its own rate; 30% off model costs on paid plans through 31 Dec 2026; does not start subagents; available in VS Code, Visual Studio, the CLI, the Copilot app, JetBrains IDEs, GitHub.com and Mobile | Confirmed | GitHub "About GitHub Copilot Fusion" |
 | Code completions and next edit suggestions are not billed in credits | Confirmed | GitHub "Usage-based billing for organizations and enterprises" |
 | Model names in `model:` use the form `<model name> (copilot)` | Confirmed | VS Code custom agent file reference |
 | Auto model selection gives a 10% discount on paid plans | Confirmed, but GitHub's list of surfaces for the discount does not name VS Code | GitHub "Auto model selection" |

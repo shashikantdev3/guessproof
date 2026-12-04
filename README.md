@@ -1,6 +1,6 @@
 <h1 align="center">guessproof</h1>
 
-<p align="center"><strong>Agent skills that remove the guessing.</strong></p>
+<p align="center"><strong>Agent skills so your AI agent asks instead of guessing.</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-2da44e" alt="License: Apache 2.0"></a>
@@ -13,10 +13,15 @@
   <a href="#install"><img src="assets/install.svg" alt="Install every skill: npx skills add shashikantdev3/guessproof" width="640"></a>
 </p>
 
-**AI slop** is what you get when a model has to guess: vague prompts, specs that say "robust" and "scalable" with nothing checkable, purple-gradient dashboards, invented facts, agents that push to git without asking. These skills remove the guessing. Each one turns a rough, human ask into something specific enough that any model or coding agent can do it right the first time.
+**The agent won't guess.** When a coding agent hits a gap, it fills it: it picks the export limit, invents the refund policy, pushes to git, runs the migration. A stronger model, or a model router such as GitHub Copilot Fusion, makes those guesses better. It does not make the agent stop and ask you for a fact only you know, or wait for your sign-off before it acts. These skills do.
 
-- **Prompt skills** write, review, test and port prompts: a rough ask becomes a prompt, spec or system prompt, gets read for gaps, runs against a golden set, and moves to a new model without losing what it does.
-- **Agent and UI skills** put ask-before-you-act gates on coding agents, let a strong model supervise cheaper worker agents, stretch a small credit budget, and keep app screens dense, accessible and free of generic AI looks.
+- **wellasked** turns a rough ask into a ready-to-run prompt or spec. It asks at most 3 questions, each with a recommended default, and lists every assumption it made instead of hiding it.
+- **agent-gates** writes the ask-before-you-act rules for pushes, deletes, migrations, deploys, sign-ins and spending from your repository's real commands, plus the settings that enforce them.
+
+Guessing is also where **AI slop** comes from: specs that say "robust" and "scalable" with nothing checkable, purple-gradient dashboards, invented facts. The other skills close those gaps:
+
+- **Prompt skills** review, test and port prompts: a prompt or spec gets read for gaps, runs against a golden set, and moves to a new model without losing what it does.
+- **UI and agent-work skills** keep app screens dense, accessible and free of generic AI looks, let a strong model supervise cheaper worker agents in Claude Code and Codex, and plan a month of work around a small credit budget.
 
 <p align="center">
   <img src="assets/how-it-fits.svg" alt="How the skills fit together: a rough ask goes to wellasked, prompt-review reads the result and can send fixes back, prompt-evals runs it, and it is ready to ship; prompt-port moves it to a new model and the same evals run again. agent-gates turns a repository's real commands into ask-before-you-act rules with settings that enforce them. enterprise-ui builds, briefs or reviews dense, accessible screens." width="100%">
@@ -76,13 +81,13 @@ It asks 2 questions, each with a recommended default (how big an export can get,
 | Skill | What it does | Status |
 | --- | --- | --- |
 | [wellasked](skills/wellasked/SKILL.md) | Turns a rough request into a ready-to-run prompt, build spec or system prompt for any model. Asks at most 3 questions, each with a recommended default, and lists its assumptions instead of asking the rest. | Available |
+| [agent-gates](skills/agent-gates/SKILL.md) | Writes the "ask before you act" section of AGENTS.md or CLAUDE.md from the repository's real commands (pushes, deletes, migrations, deploys, cloud changes, sign-ins, spending), plus the permission settings that enforce it. Says plainly which gates are only instructions. | Available |
 | [enterprise-ui](skills/enterprise-ui/SKILL.md) | Builds, briefs or reviews enterprise UI: data tables, forms, dashboards, record pages and settings. Reuses the project's design system, covers every empty, loading and error state, meets WCAG 2.2 AA, and follows a never-list for generic AI looks (gradients, glass effects, emoji icons, hero banners, fake data). | Available |
 | [prompt-review](skills/prompt-review/SKILL.md) | Reviews a prompt, system prompt, spec, AGENTS.md, CLAUDE.md or SKILL.md before it ships: vague words, a "done" that cannot be checked, contradictions, missing gates, untrusted data mixed in with instructions, secrets, poor fit to the model. Findings by severity with a quote and a fix, and a verdict. Does not rewrite unless asked. | Available |
 | [prompt-port](skills/prompt-port/SKILL.md) | Moves a working prompt to a new model, vendor or tool (frontier to small local model, chat to reasoning model, chat prompt to coding agent) and ports agent files between tools (CLAUDE.md, AGENTS.md, Cursor rules, Copilot instructions). Every source instruction gets a row in a change ledger, and it writes equivalence tests. | Available |
 | [prompt-evals](skills/prompt-evals/SKILL.md) | Writes a small golden set and pass/fail checks for any prompt or agent, with no framework or vendor needed. Every case traces to a rule in the prompt, code checks come before model graders, and it never reports a pass rate it did not run. | Available |
-| [agent-gates](skills/agent-gates/SKILL.md) | Writes the "ask before you act" section of AGENTS.md or CLAUDE.md from the repository's real commands (pushes, deletes, migrations, deploys, cloud changes, sign-ins, spending), plus the permission settings that enforce it. Says plainly which gates are only instructions. | Available |
-| [supervisor](skills/supervisor/SKILL.md) | Runs a larger task as a supervisor: the main model plans, decides, writes the hard parts and checks every result, while cheaper worker agents search code, read docs, run tests and make mechanical edits. Ships Haiku and Sonnet workers for Claude Code, and worker agents for GitHub Copilot with cheaper models filled in. Never claims a saving it did not measure. | Prototype |
-| [credit-budget](skills/credit-budget/SKILL.md) | Gets more tasks done from a small budget of credits: the cheapest model that can do each task as the default, large jobs planned once on a strong model and done step by step on a cheap one, one complete prompt, tests run in the terminal first, small context and tool lists, capped agent loops, and a log of what each task cost. Ships Copilot prompt files with the models filled in, and current Copilot rates. | Available, not yet measured |
+| [supervisor](skills/supervisor/SKILL.md) | For Claude Code and Codex, which have no built-in model router: the main model plans, decides, writes the hard parts and checks every result, while cheaper worker agents search code, read docs, run tests and make mechanical edits. Ships Haiku and Sonnet workers for Claude Code. In GitHub Copilot, Copilot Fusion already routes between models; worker agents for Copilot are included for anyone not using Fusion. Never claims a saving it did not measure. | Prototype |
+| [credit-budget](skills/credit-budget/SKILL.md) | Plans a month of work around a small budget of credits: which tasks need a premium model or a higher Copilot Fusion effort level and which do not, large jobs planned once and done step by step, one complete prompt, tests run in the terminal first, small context and tool lists, capped agent loops, and a log of what each task cost. Ships Copilot prompt files and current Copilot rates. Whether it lowers cost has not been measured. | Available, not yet measured |
 
 ## Install
 
@@ -394,6 +399,8 @@ The [skill's example](skills/agent-gates/SKILL.md#example) gates a Node.js app w
 
 **Prototype.** Built, not yet measured. Treat any saving as unproven until it is.
 
+**Where it fits.** Claude Code and Codex have no built-in model router, so this skill sets one up by hand. GitHub Copilot has one: Copilot Fusion can let an efficient model draft and a judge accept the draft or escalate to a stronger model. In Copilot, use Fusion for that; the Copilot worker agents here are for anyone working without it.
+
 The strongest model stays in charge and cheaper models do the legwork. The supervisor plans the task, makes every decision, writes the code that needs judgment and checks the final result. Four workers do the simple, checkable parts:
 
 | Worker | Does | Model in Claude Code |
@@ -415,11 +422,11 @@ The strongest model stays in charge and cheaper models do the legwork. The super
 
 In Claude Code, `/plugin install supervisor@guessproof` installs the skill and the four agents with their models pinned. Two things still change the model: a model passed when a worker is started (the skill tells the supervisor not to), and the `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` setting, which puts every subagent on one model. In other tools the skill works as instructions; the agent files in [skills/supervisor/agents/claude-code](skills/supervisor/agents/claude-code/) can be ported to Codex or Cursor agent files with prompt-port.
 
-In GitHub Copilot, copy the ready-made worker agents from [skills/supervisor/agents/copilot](skills/supervisor/agents/copilot/). Cheaper models are filled in, with fallbacks; change them if your organization does not allow them. [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md) has the steps and says which parts of Copilot's behavior the docs confirm and which they do not.
+In GitHub Copilot, Fusion is the simpler route. To use the supervisor without Fusion, copy the ready-made worker agents from [skills/supervisor/agents/copilot](skills/supervisor/agents/copilot/). Cheaper models are filled in, with fallbacks; change them if your organization does not allow them. Fusion does not start subagents, and using it together with these workers has not been tested. [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md) has the steps and says which parts of Copilot's behavior the docs confirm and which they do not.
 
 ### Why "prototype"
 
-Published results are mixed. Delegation clearly saves on reading, searching and browsing. On coding, a cheaper model can cost quality, and models rarely delegate unless told to. This skill tells them to, and keeps judgment with the strong model. Whether it lowers the cost per finished task has not been measured yet.
+Published results are mixed. Delegation helps most on reading, searching and browsing. On coding, a cheaper model can cost quality, and models rarely delegate unless told to. This skill tells them to, and keeps judgment with the strong model. Whether it lowers the cost per finished task has not been measured yet.
 
 ## credit-budget
 
@@ -427,7 +434,7 @@ For anyone fitting a month of work into a small allowance of credits. Most of a 
 
 ### The rules
 
-1. **Pick the model per task, and make the cheap one the default.** Cheaper models to read, search, explain, test and make small edits; a premium model for design and hard bugs. Start cheap and step up once, in a new chat, because switching models mid-chat throws away the cache.
+1. **Pick the model per task, and make the cheaper choice the default.** Cheaper models to read, search, explain, test and make small edits; a premium model for design and hard bugs. In GitHub Copilot with Fusion, the same rule is a choice of effort level: Fusion Standard by default, High or Max only for the hard tasks. Without Fusion, start cheap and step up once, in a new chat, because switching models mid-chat throws away the cache.
 2. **Plan large jobs once, then one step per chat.** A decomposition or migration is planned once on a premium model into small, checkable steps, and each step runs in a fresh chat on a cheaper model.
 3. **Send one complete prompt:** goal, exact files, constraints, a "done when" you can check. Use wellasked when the ask is still rough.
 4. **Run scripts first.** Run tests, linters and type checks in the terminal, and paste only the failing lines.
@@ -436,7 +443,7 @@ For anyone fitting a month of work into a small allowance of credits. Most of a 
 7. **Cap agent loops,** and keep small tasks out of subagents, which cost tokens too.
 8. **Watch the meter and log every task:** model, credits before and after, and whether it got done.
 
-It also has an "already low this month" checklist, and a "know your meter" table to fill from your plan's own billing page. For GitHub Copilot it gives the rates as of 2 December 2026: every plan bills in AI Credits on tokens, Claude Haiku 5.5 and GPT-6 Luna cost about a fortieth of Claude Opus 5.5, code completions are free, and one code review on Max costs about 1,000 credits.
+It also has an "already low this month" checklist, and a "know your meter" table to fill from your plan's own billing page. For GitHub Copilot it gives the published rates as of 2 December 2026: every plan bills in AI Credits on tokens, Claude Haiku 5.5 and GPT-6 Luna cost a fortieth of Claude Opus 5.5 per token, Fusion bills each model it uses at its own rate, code completions are free, and one code review on Max costs about 1,000 credits.
 
 ### Copilot prompt files
 
@@ -444,7 +451,10 @@ It also has an "already low this month" checklist, and a "know your meter" table
 
 ### Not measured yet
 
-[evals/copilot-credit-plan.md](evals/copilot-credit-plan.md) is the plan: the same 5 tasks with and without the skills in Copilot, comparing credits per finished task. Until it runs, no saving is claimed.
+Two plans, neither run yet, so no saving is claimed:
+
+- [evals/copilot-credit-plan.md](evals/copilot-credit-plan.md): the same 5 tasks with and without the skills in Copilot, comparing credits per finished task.
+- [evals/fusion-plan.md](evals/fusion-plan.md): the guessproof skills on Copilot Fusion Standard against no skills on Fusion Max, comparing finished tasks, credits, and how often the agent asked instead of guessing.
 
 ## The quality bar
 
@@ -465,6 +475,7 @@ guessproof/
   assets/                   README images, and the social preview with its HTML source
   evals/
     wellasked/              golden set for wellasked: 14 cases, grader questions
+    *-plan.md               evaluation plans not yet run, including Copilot Fusion
   examples/                 before and after runs of enterprise-ui, wellasked and prompt-review
   docs/
     PUBLISHING.md           where guessproof is listed and how to submit it elsewhere

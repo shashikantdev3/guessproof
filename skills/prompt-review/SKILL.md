@@ -39,6 +39,11 @@ Go through every group below. Record a finding only when both are true:
 
 If you cannot write that sentence, it is a preference, not a finding. Drop it. A clean prompt can have zero findings.
 
+Then test each finding against the prompt as it is:
+- **The input is ordinary.** It would turn up in normal use, not only in a case you had to construct.
+- **The prompt does not already answer it,** in another line, a default, a tiebreak or an example.
+- **The author would change the prompt for it.** If the honest fix is "you could also mention", drop it.
+
 ### Step 3: Rate each finding
 - **Blocker:** the prompt can cause harm or fail outright. Examples:
   - an irreversible, costly or public action with no gate;
@@ -67,7 +72,11 @@ If you cannot write that sentence, it is a preference, not a finding. Drop it. A
 Do not give a numeric score. A verdict and a list of fixes are more useful.
 
 ### Step 5: Deliver
-Report at most 10 findings. Merge repeats of the same problem into one row with every line number.
+Report what matters, then stop. There is no number to reach, and most good prompts have 0 to 3 findings.
+- List every Blocker and Major.
+- **Add a Minor only when there is a Blocker or Major to fix anyway,** and at most 3. With no Blocker or Major, the verdict is Ready: list at most 2 Minors, or none.
+- Merge repeats of the same problem into one row with every line number.
+- More than 10 findings: give the 10 most severe and say how many are left.
 
 Before delivering, check that every finding has a quote or a named gap, a concrete way it fails, and a fix the author can paste, and that the verdict matches the highest severity. Then use the output format at the end.
 
@@ -84,6 +93,7 @@ Before delivering, check that every finding has a quote or a named gap, a concre
 - **Vague words with no criteria:** good, robust, clean, modern, scalable, enterprise grade, professional, engaging, concise, thorough, best, top notch.
 - **Pairs that pull apart with no tiebreak:** "concise but thorough", "creative but accurate".
 - **Ambiguous references:** "it", "the file", "as discussed", "the usual format".
+- **Used but never defined.** List every field, score, total, label, role, file and term the prompt asks for or relies on, and find the line that defines each one. A total needs what is added up and in which unit; a score needs its scale and rule. A name, a type or an example value is not a definition. Each one without a definition is a Major.
 - **Missing numbers:** lengths, counts, limits, thresholds, dates.
 
 ### 3. Context

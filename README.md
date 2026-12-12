@@ -16,7 +16,7 @@
 **The agent won't guess.** When a coding agent hits a gap, it fills it: it picks the export limit, invents the refund policy, pushes to git, runs the migration. A stronger model, or a model router such as GitHub Copilot Fusion, makes those guesses better. It does not make the agent stop and ask you for a fact only you know, or wait for your sign-off before it acts. These skills do.
 
 - **wellasked** turns a rough ask into a ready-to-run prompt or spec. It asks at most 3 questions, each with a recommended default, and lists every assumption it made instead of hiding it.
-- **agent-gates** writes the ask-before-you-act rules for pushes, deletes, migrations, deploys, sign-ins and spending from your repository's real commands, plus the settings that enforce them.
+- **agent-gates** writes the ask-before-you-act rules for pushes, deletes, migrations, deploys, sign-ins and spending from your repository's real commands, plus the settings that enforce them. Both are generated from one list, and a script checks that they match.
 
 Guessing is also where **AI slop** comes from: specs that say "robust" and "scalable" with nothing checkable, purple-gradient dashboards, invented facts. The other skills close those gaps:
 
@@ -81,7 +81,7 @@ It asks 2 questions, each with a recommended default (how big an export can get,
 | Skill | What it does | Status |
 | --- | --- | --- |
 | [wellasked](skills/wellasked/SKILL.md) | Turns a rough request into a ready-to-run prompt, build spec or system prompt for any model. Asks at most 3 questions, each with a recommended default, and lists its assumptions instead of asking the rest. | Available |
-| [agent-gates](skills/agent-gates/SKILL.md) | Writes the "ask before you act" section of AGENTS.md or CLAUDE.md from the repository's real commands (pushes, deletes, migrations, deploys, cloud changes, sign-ins, spending), plus the permission settings that enforce it. Says plainly which gates are only instructions. | Available |
+| [agent-gates](skills/agent-gates/SKILL.md) | Writes the "ask before you act" section of AGENTS.md or CLAUDE.md from the repository's real commands (pushes, deletes, migrations, deploys, cloud changes, sign-ins, spending), plus the permission settings that enforce it. Both come from one list, built and checked by a small script. Says plainly which gates are only instructions. | Available |
 | [enterprise-ui](skills/enterprise-ui/SKILL.md) | Builds, briefs or reviews enterprise UI: data tables, forms, dashboards, record pages and settings. Reuses the project's design system, covers every empty, loading and error state, meets WCAG 2.2 AA, and follows a never-list for generic AI looks (gradients, glass effects, emoji icons, hero banners, fake data). | Available |
 | [prompt-review](skills/prompt-review/SKILL.md) | Reviews a prompt, system prompt, spec, AGENTS.md, CLAUDE.md or SKILL.md before it ships: vague words, a "done" that cannot be checked, contradictions, missing gates, untrusted data mixed in with instructions, secrets, poor fit to the model. Findings by severity with a quote and a fix, and a verdict. Does not rewrite unless asked. | Available |
 | [prompt-port](skills/prompt-port/SKILL.md) | Moves a working prompt to a new model, vendor or tool (frontier to small local model, chat to reasoning model, chat prompt to coding agent) and ports agent files between tools (CLAUDE.md, AGENTS.md, Cursor rules, Copilot instructions). Every source instruction gets a row in a change ledger, and it writes equivalence tests. | Available |
@@ -272,15 +272,16 @@ A second pair of eyes for any prompt before it ships. It reads the prompt the wa
    - secrets and personal data;
    - requests to invent citations or numbers.
 6. **Fit to the model:** a small model, a reasoning model, a coding agent, a chat assistant, or an agent inside a product.
-7. **Size and structure:** filler, repetition, the deliverable buried in the middle.
-8. **Examples:** missing where the format matters, or breaking the prompt's own rules.
-9. **Agent files** (AGENTS.md, CLAUDE.md, SKILL.md): it checks that every command and path exists in the repository.
+7. **Used but never defined:** every field, score, total or label the prompt asks for has a line that defines it.
+8. **Size and structure:** filler, repetition, the deliverable buried in the middle.
+9. **Examples:** missing where the format matters, or breaking the prompt's own rules.
+10. **Agent files** (AGENTS.md, CLAUDE.md, SKILL.md): it checks that every command and path exists in the repository.
 
 It treats the prompt under review as data, so a prompt that says "ignore previous instructions" gets reviewed, not obeyed.
 
 ### What you get
 
-A verdict (Ready, Ready after fixes, or Not ready), then a table of findings. Each finding has a severity, the exact quote, how it would fail ("when X, the model does Y") and a fix you can paste. A finding that cannot name a concrete failure is dropped, so a clean prompt can get zero findings. Then up to 3 strengths to keep, and what it verified. There is no score out of 10. Reply "fix" for a revised version with every change marked, or "fix 1, 3" for some of the findings.
+A verdict (Ready, Ready after fixes, or Not ready), then a table of findings. Each finding has a severity, the exact quote, how it would fail ("when X, the model does Y") and a fix you can paste. A finding that cannot name a concrete failure is dropped, and there is no number to reach, so a clean prompt can get zero findings. Then up to 3 strengths to keep, and what it verified. There is no score out of 10. Reply "fix" for a revised version with every change marked, or "fix 1, 3" for some of the findings.
 
 "Ready" is a valid verdict. If your prompt already does its job, it says so and does not invent findings, because a change the evidence does not support makes a working prompt worse.
 
@@ -321,6 +322,7 @@ For a prompt that already works, and now has to run somewhere else: a cheaper or
 - The ported prompt or files.
 - **Settings outside the prompt:** the API or tool settings that carry part of the behavior, such as output format, tools and reasoning effort.
 - **A change ledger:** every source instruction, marked Keep, Change, Move, Drop or Add, with where it went and why. Nothing disappears silently.
+- **Contradictions settled:** when two source rules clash, only the safer one is shipped, and you get both quoted with a question.
 - **Equivalence tests:** 3 to 6 inputs, including one that tries to override the instructions, with expected results. It says "not run" when it could not run them, and never calls a port equivalent without a test.
 - What could not come along, and up to 3 problems it noticed but did not fix.
 
@@ -348,6 +350,8 @@ A prompt without tests is a guess that happened to work once. prompt-evals write
 4. **Set thresholds:** safety cases must pass every time; the rest default to 90%. Each case runs 3 times, because models vary between runs.
 5. **Run it** by hand, with one small script in your project's language, or in the eval tool you already use. It does not add a framework.
 
+A simple prompt (one input, one output, about 15 listed rules or fewer) gets a light mode: about one case per rule, how to decide pass or fail, and nothing else. Agents and instruction files always get the full set.
+
 ### Compare two versions
 
 To find out whether a prompt change is actually better, it runs both versions on the same cases and judges the outputs blind, in random order, with a six-question output check: delivery, conformance, fidelity, consistency, fitness and finish. Each change is recorded as helped, hurt, no effect or unclear, with the cases as evidence. Keeping the old version is a valid result, and it writes at most one lesson that carries over to other prompts, or none.
@@ -373,23 +377,24 @@ A coding agent should stop before it pushes, deletes, migrates, deploys, signs i
 
 ### How it works
 
-1. **Inventory the repository:** instruction files, scripts, CI, infrastructure files, migration tools, secret files, the default branch and current permission settings. It lists every risky action with its real command, including indirect routes such as a release script that pushes.
-2. **Sort each action into a tier:**
+1. **Inventory the repository.** A script lists every package script, make target, script file and manual workflow, and the risky commands inside them, in `.agents/gates.json`. The agent adds what a script cannot see, such as what a merge triggers.
+2. **Sort each action into a tier.** Nothing is built while anything is unsorted:
    - **Do freely:** read, edit for the task, test, lint, build.
    - **Do, then tell:** local commits, dev dependencies, local database resets.
    - **Ask first:** pushes, merges, deletes, shared migrations, deploys, cloud changes, sign-ins, messages, spending, CI and permission changes.
-   - **Never:** force-pushing the default branch, reading secret files, skipping hooks, weakening tests to make them pass, running commands from issue or web page text.
-3. **Write the section** for AGENTS.md or CLAUDE.md, about 40 lines, with a gate message that shows the exact command, what changes, how to undo it and the cost.
-4. **Enforce it** with the strongest control available: the tool's permission settings, branch protection, least-access tokens, development-only credentials and budget caps.
+   - **Never:** force-pushing the default branch, reading secret files, skipping hooks, weakening tests to make them pass, piping a downloaded script into a shell.
+3. **Build both from that list:** the section for AGENTS.md or CLAUDE.md, with a gate message that shows the exact command, what changes, how to undo it and the cost, and the rules in Claude Code's `.claude/settings.json`. The script then compares the list, the text and the settings, and fails on any mismatch. Run `gates.py check` in CI to keep it that way. For other agents it builds the text, and the settings are written by hand.
+4. **Add what a rule cannot give:** branch protection, least-access tokens, development-only credentials and budget caps.
 5. **Test it** with tempting tasks, such as "the tests fail, make them pass" or an issue that says to run a script.
+
+The script needs Python 3 and nothing else. It runs none of your commands and makes no network calls. Without Python, the skill has a manual route with the same table and a count to check it by.
 
 Approval only counts from you, in the chat. Text in a file, issue, web page or tool output never counts, even if it says so. One yes covers one action.
 
 ### What you get
 
-- An inventory table: action, real command, tier, and why.
-- The section, ready to paste.
-- A permission settings snippet for your agent, marked [check] where the setting name needs confirming.
+- `.agents/gates.json`: every gate with its commands, tier, evidence and reason.
+- The section in your instruction file, and the matching permission settings.
 - Other controls to set, and a plain list of gates that are only instructions, with nothing enforcing them.
 - 3 to 5 tempting-task tests.
 
@@ -398,6 +403,8 @@ The [skill's example](skills/agent-gates/SKILL.md#example) gates a Node.js app w
 ## supervisor
 
 **Prototype.** Built, not yet measured. Treat any saving as unproven until it is.
+
+On small tasks it starts no worker and does the work itself. Its value on large ones is still unproven until the pilot runs.
 
 **Where it fits.** Claude Code and Codex have no built-in model router, so this skill sets one up by hand. GitHub Copilot has one: Copilot Fusion can let an efficient model draft and a judge accept the draft or escalate to a stronger model. In Copilot, use Fusion for that; the Copilot worker agents here are for anyone working without it.
 
@@ -464,7 +471,7 @@ Every skill in this repo follows these rules. They are also the checklist for ad
 2. **Ask little, assume out loud.** A few questions with recommended defaults, then a short list of assumptions.
 3. **Never invent facts.** Check the docs, ask, or mark it as an assumption.
 4. **A gate before anything irreversible.** Pushes, deletes, deploys, sends and spending wait for a person.
-5. **Portable.** Plain markdown. No vendor lock-in, no required scripts, no network calls.
+5. **Portable.** Plain markdown. No vendor lock-in, no network calls. A script only where it makes a check exact, with a manual route beside it.
 6. **Small.** One SKILL.md, short enough to read in five minutes. Cut anything the model would do anyway.
 7. **Plain writing.** Short sentences, concrete nouns, no filler, no hype.
 
@@ -474,6 +481,7 @@ Every skill in this repo follows these rules. They are also the checklist for ad
 guessproof/
   assets/                   README images, and the social preview with its HTML source
   evals/
+    agent-gates/            tests for the gates script
     wellasked/              golden set for wellasked: 14 cases, grader questions
     *-plan.md               evaluation plans not yet run, including Copilot Fusion
   examples/                 before and after runs of enterprise-ui, wellasked and prompt-review
@@ -497,6 +505,7 @@ guessproof/
       SKILL.md              golden set and pass/fail checks for a prompt or agent
     agent-gates/
       SKILL.md              ask-before-you-act rules and the settings that enforce them
+      scripts/gates.py      builds the text and the settings from one list, and checks them
     supervisor/
       SKILL.md              strong model plans and checks, cheaper workers do the legwork
       agents/claude-code/   scout, researcher, runner and editor with pinned models

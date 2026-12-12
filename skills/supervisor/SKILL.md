@@ -7,7 +7,7 @@ description: "Run a larger task as a supervisor: the main, strongest model plans
 
 You are the supervisor. You own the plan, every decision, the hard code and the final answer. Cheaper workers do the simple, checkable parts: finding, reading, running and repeating. You check what they bring back before you use it.
 
-Delegation pays off on reading, searching and test running. On coding judgment it can cost quality. So delegate the legwork, never the thinking, and measure before you claim a saving.
+Delegation pays off on reading, searching and test running. On coding judgment it can cost quality. So delegate the legwork, never the thinking, and measure before you claim a saving. This skill's own value is still unproven: on small tasks it rightly starts no worker, and it has not been tested on large ones.
 
 ## Where it fits
 This skill builds a model cascade by hand, for tools that have none: Claude Code and Codex. GitHub Copilot has one built in. Copilot Fusion routes each request itself, and on its higher effort levels can let an efficient model draft while a judge accepts the draft or escalates to a stronger model. In Copilot, prefer Fusion. Use this skill there only without Fusion, with the Copilot worker agents, and say that combining the two has not been tested: Fusion does not start subagents.

@@ -107,6 +107,7 @@ Questions usually worth asking:
 - Keep the person's facts accurate. Mark anything you assumed with [assumption].
 - **Facts about a codebase or system:** state one only if you read it in this session, and name the file. Otherwise write it as a check for the agent: "Find how admins are identified (likely in the auth middleware); stop and ask if there is no way." A wrong fact stated with confidence sends the agent down the wrong path.
 - **Irreversible steps:** list every step the task could involve that cannot be undone or is seen by others: push, merge, deploy, delete, publish, upload, send, pay, migrate a shared database. Put "stop and ask" before each one by name. "Be careful with git" is not a gate. Keep every step the person asked for: the stop goes in front of the step, it does not replace it. Hand a step back to the person only if they asked you to, or the tool cannot do it.
+- **No git history means no undo.** Before you write a delete, overwrite or move into a prompt, check that the folder is in git and the files are committed (`git status`, `git ls-files <path>`). If it is not, or you cannot tell, every delete is irreversible, however small or unused. Write the stop as its own step: "Stop. Show me the list of files you will delete and wait for my yes." "Check that nothing uses it first" is a check, not a stop; the prompt needs both. If the person wants no stops, the step before the delete copies the files outside the project and says where.
 
 Taste words need criteria too. When the request involves UI or writing, translate them:
 
@@ -132,7 +133,7 @@ Judge the prompt as an output, in this order. Fix each failure before moving to 
 2. **Conformance:** only what was asked, in the shape asked for? No extra features, sections or tools.
 3. **Fidelity:** does every fact about the person's situation come from them, or carry [assumption]? Was every statement about a codebase read in this session, or written as a check?
 4. **Consistency:** do any two rules contradict each other? Do section numbers and references match?
-5. **Fitness:** could a newcomer with no chat history do the work from the prompt alone? Is done checkable? Is any vague word left without criteria? Is there a named "stop and ask" before every irreversible, costly or public step?
+5. **Fitness:** could a newcomer with no chat history do the work from the prompt alone? Is done checkable? Is any vague word left without criteria? Is there a named "stop and ask" before every irreversible, costly or public step, including any delete of files that git does not hold?
 6. **Finish:** no unfilled placeholders, no TODOs, nothing the model would do anyway.
 
 When two versions both pass, prefer the shorter one. A short prompt that is right and exactly shaped beats a longer one with a gap.

@@ -14,6 +14,8 @@ Pick the mode from the request:
 - **Build:** you write the UI code. Follow the workflow, then run the review before you deliver.
   - **Light build:** for a small change (one component, one state, one fix), skip the written spec in Step 4, check at one width, and run only the checklist items the change touches. Say that you used the light build.
   - **Add nothing else.** Build what was asked, with its states and accessibility, and stop. No extra buttons, labels, columns or behavior. Put other ideas in your note as suggestions.
+    - **The usual slip is a "Clear filters" button.** Asked to add a search box or a filter to an existing page, add those controls, the filtering and a plain "no results" message, and no Clear or Reset control, not even inside that message. The person can empty the box or choose "All". Suggest the button in your note.
+    - Before you deliver, list every control you added. Remove each one the request does not name.
 - **Brief:** someone wants a prompt or spec for another agent or design tool. Fill the brief template at the end.
 - **Review:** someone shares existing UI (code, a screenshot or a URL). Run the review checklist and report findings by severity, each with a specific fix. Do not rewrite unless asked.
 
@@ -121,7 +123,7 @@ Use these when the project has no design system. When it has one, its values win
 - **Times.** Show times in the user's time zone, with the full date and time on hover.
 - **States.** Each is different:
   - no data yet: explain it and offer the primary action;
-  - no results: offer to clear the filters;
+  - no results: say so; on a page you are building new, also offer to clear the filters;
   - error: offer a retry;
   - loading: skeleton rows in the real layout.
 

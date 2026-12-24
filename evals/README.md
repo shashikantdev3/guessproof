@@ -15,12 +15,12 @@ All four passed on 25 December 2026.
 
 ## Paid
 
-Every run below is a model call on your account, counted against your plan or billed by the API. `--max-cost-usd` stops new runs once the list price reaches the cap; runs that already started finish.
+Every run below is a model call on your account, counted against your plan or billed by the API. `--max-cost-usd` stops new runs once the list price reaches the cap. A run that crosses the cap finishes, but the model grader skips it.
 
 | Suite | Question | Runs | Cost at list price |
 | --- | --- | --- | --- |
-| [triggers](triggers/cases.jsonl) | Does the right skill load, and none when none is needed? | 10 cases x 3 | $1.56, measured on Claude Sonnet 5.6 |
-| [wellasked](wellasked/) | Does wellasked beat plain Claude on its own rules? | 14 cases x 3, with and without | About $8.50. Measured: $6.06 for 64 of the 84 runs |
+| [triggers](triggers/cases.jsonl) | Does the right skill load, and none when none is needed? | 12 cases x 3 | About $2.30. Measured on Claude Sonnet 5.6: $1.56 for the first 10 cases |
+| [wellasked](wellasked/) | Does wellasked beat plain Claude on its own rules? | 17 cases x 3, with and without | About $10. Measured: $6.06 for 64 runs of the first 14 cases |
 | [supervisor-pilot](supervisor-pilot/) | What does one supervised run cost, and are the workers counted? Runs on Claude Opus 5.5 | 2 tasks x 2 arms | $2 to $6, an estimate. Not run |
 
 From the repository root:
@@ -39,6 +39,7 @@ The case files in `plugin-eval/` are generated. Edit `wellasked/cases.jsonl`, th
 | File | Status |
 | --- | --- |
 | [results-2026-12-25.md](results-2026-12-25.md) | Result: triggers and wellasked, 94 runs |
+| [retest-2026-12-25.md](retest-2026-12-25.md) | Result: wellasked after a fix, 18 runs |
 | [rerun-2026-12-01.md](rerun-2026-12-01.md) | Result: six skills, 36 runs, graded blind |
 | [supervisor-benchmark-plan.md](supervisor-benchmark-plan.md) | Plan, not run |
 | [copilot-credit-plan.md](copilot-credit-plan.md) | Plan, not run; needs a Copilot account |

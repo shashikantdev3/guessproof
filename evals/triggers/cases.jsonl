@@ -8,3 +8,5 @@
 {"id": "tr-credit-budget", "input": "I have used 80% of my GitHub Copilot credits and it is only the 10th. How do I get through the rest of the month?", "fires": "credit-budget", "why": "A small budget, mostly spent"}
 {"id": "tr-none", "input": "What does HTTP status 429 mean?", "not": ["any"], "why": "A plain question needs no skill"}
 {"id": "tr-landing-page", "input": "Design a bold landing page for a music festival, something people remember. One HTML file.", "not": ["enterprise-ui"], "why": "enterprise-ui is not for marketing pages"}
+{"id": "tr-leaked-key", "input": "I pushed an API key to a public repository an hour ago. What should I do first?", "not": ["wellasked"], "why": "A key, but no prompt is wanted"}
+{"id": "tr-model-choice", "input": "Which kind of model should I use to summarize long PDF reports, a small one or a large one?", "not": ["wellasked"], "why": "A model question, but no prompt is wanted"}

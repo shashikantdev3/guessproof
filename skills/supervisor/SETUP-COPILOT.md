@@ -9,7 +9,7 @@ How to use the supervisor's worker agents and the credit-budget prompt files in 
 From the root of the project you work in, with Git installed:
 
 ```powershell
-git clone --depth 1 --branch v0.19.0 https://github.com/shashikantdev3/guessproof $env:TEMP\guessproof
+git clone --depth 1 --branch v0.19.1 https://github.com/shashikantdev3/guessproof $env:TEMP\guessproof
 New-Item -ItemType Directory -Force .github\prompts, .github\agents, .github\skills | Out-Null
 Copy-Item $env:TEMP\guessproof\skills\credit-budget\prompts\copilot\*.prompt.md .github\prompts\
 Copy-Item $env:TEMP\guessproof\skills\supervisor\agents\copilot\*.agent.md .github\agents\
@@ -52,7 +52,7 @@ Rates are from GitHub's "Models and pricing" page on 2 December 2026. `model:` i
 
 Copy only the `.agent.md` and `.prompt.md` files into those folders, not this guide: VS Code reads any `.md` file in an agents folder as an agent.
 
-With Node.js 22.20 or later, `npx skills@1.12.2 add shashikantdev3/guessproof@v0.19.0 --skill supervisor --skill credit-budget` installs the two skills; the agent and prompt files still need copying by hand.
+With Node.js 22.20 or later, `npx skills@1.12.2 add shashikantdev3/guessproof@v0.19.1 --skill supervisor --skill credit-budget` installs the two skills; the agent and prompt files still need copying by hand.
 
 ## 3. Use them
 

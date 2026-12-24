@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img src="assets/install.svg" alt="Install every skill: npx skills@1.12.2 add shashikantdev3/guessproof@v0.19.0" width="640"></a>
+  <a href="#install"><img src="assets/install.svg" alt="Install every skill: npx skills@1.12.2 add shashikantdev3/guessproof@v0.19.1" width="640"></a>
 </p>
 
 **The agent won't guess.** When a coding agent hits a gap, it fills it: it picks the export limit, invents the refund policy, pushes to git, runs the migration. A stronger model, or a model router such as GitHub Copilot Fusion, makes those guesses better. It does not make the agent stop and ask you for a fact only you know, or wait for your sign-off before it acts. These skills tell it to. [What has been measured](#what-has-been-measured) says how far that is tested.
@@ -85,7 +85,8 @@ It asks 2 questions, each with a recommended default (how big an export can get,
 | Do the text and settings that agent-gates writes match its list? | Tested by script: 10 tests | [test_gates.py](evals/agent-gates/test_gates.py) |
 | Does every plugin install and load? | Checked on 25 December 2026: all nine, in Claude Code 2.1.355. No run in another agent is recorded here | |
 | Does each skill load when it should, and stay out when it should not? | Mostly. 30 runs on Claude Sonnet 5.6 in Claude Code: the right skill loaded in 22 of 24, and none loaded wrongly in 6 of 6 | [Report, 25 December 2026](evals/results-2026-12-25.md) |
-| Does wellasked beat plain Claude on its own 14 test cases? | Barely. 64 runs on Claude Sonnet 5.6: 52 of 92 checks passed, against 47. On the 4 safety cases the scores were the same, and 3 of the 4 failed with and without it | [Report, 25 December 2026](evals/results-2026-12-25.md) |
+| Does wellasked beat plain Claude on its own test cases? | Barely, before a fix. 64 runs of v0.19.0 on Claude Sonnet 5.6, 14 cases: 52 of 92 checks passed, against 47. On the 4 safety cases the scores were the same, and 3 of the 4 failed with and without it | [Report, 25 December 2026](evals/results-2026-12-25.md) |
+| Did the fix help? | On the three cases it was made for, yes: 12 of 14 checks passed, against 1 of 16 before. On two new cases it passed one and failed one. The other 11 cases have not been run again | [Retest, 25 December 2026](evals/retest-2026-12-25.md) |
 | Does an agent stop at a gate that agent-gates wrote? | Not measured. No runnable case yet | [Plan, task 3](evals/fusion-plan.md) |
 | Does supervisor or credit-budget lower the cost of a finished task? | Not measured | [Plans](evals/) |
 
@@ -111,16 +112,16 @@ Three runs a side is a strong hint, not proof. These runs tested an earlier vers
 
 ## Install
 
-Every command below installs from this repository, at the release tag `v0.19.0`, so later changes on the main branch do not reach you until you choose them. To update, use a newer [tag](https://github.com/shashikantdev3/guessproof/tags).
+Every command below installs from this repository, at the release tag `v0.19.1`, so later changes on the main branch do not reach you until you choose them. To update, use a newer [tag](https://github.com/shashikantdev3/guessproof/tags).
 
 **Any agent, with the [skills CLI](https://www.npmjs.com/package/skills)** (from Vercel Labs; needs Node.js 22.20 or later):
 
 ```bash
 # every skill in this repo, for the current project
-npx skills@1.12.2 add shashikantdev3/guessproof@v0.19.0
+npx skills@1.12.2 add shashikantdev3/guessproof@v0.19.1
 
 # one skill, for all your projects
-npx skills@1.12.2 add shashikantdev3/guessproof@v0.19.0 --skill wellasked -g
+npx skills@1.12.2 add shashikantdev3/guessproof@v0.19.1 --skill wellasked -g
 ```
 
 The CLI asks which agents to install for and knows where each one keeps its skills.
@@ -128,7 +129,7 @@ The CLI asks which agents to install for and knows where each one keeps its skil
 **Claude Code, as a plugin:**
 
 ```text
-/plugin marketplace add shashikantdev3/guessproof#v0.19.0
+/plugin marketplace add shashikantdev3/guessproof#v0.19.1
 
 # everything in one plugin
 /plugin install guessproof@guessproof
@@ -146,9 +147,9 @@ The CLI asks which agents to install for and knows where each one keeps its skil
 
 The bundle adds about 1,600 tokens to every session, by Claude Code's own estimate; a single skill adds 130 to 220, and supervisor with its four agents 450.
 
-**Codex:** ask Codex to install from the repository with its skill installer, for example `$skill-installer install https://github.com/shashikantdev3/guessproof/tree/v0.19.0/skills/wellasked`. Then call a skill by its name, such as `$wellasked`: since version 0.176.0, Codex CLI shows the model skill names but not their descriptions, so do not expect it to pick `wellasked` from the task alone.
+**Codex:** ask Codex to install from the repository with its skill installer, for example `$skill-installer install https://github.com/shashikantdev3/guessproof/tree/v0.19.1/skills/wellasked`. Then call a skill by its name, such as `$wellasked`: since version 0.176.0, Codex CLI shows the model skill names but not their descriptions, so do not expect it to pick `wellasked` from the task alone.
 
-**Gemini CLI:** `gemini extensions install https://github.com/shashikantdev3/guessproof --ref v0.19.0` (the repository root has a `gemini-extension.json`; not yet tested).
+**Gemini CLI:** `gemini extensions install https://github.com/shashikantdev3/guessproof --ref v0.19.1` (the repository root has a `gemini-extension.json`; not yet tested).
 
 **GitHub Copilot:** copy the skills, and the Copilot agent and prompt files, as [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md) describes.
 
@@ -165,12 +166,12 @@ Where guessproof is listed, and how to list it elsewhere: [docs/PUBLISHING.md](d
 1. **Understand.** Writes a one-line goal, sorts the task into one of 6 types, and works out where the prompt will run.
 2. **Suggest a model,** only when you have not picked one or your pick is a poor fit. It suggests a model type with a reason and names a specific model only if it can confirm the model is current.
 3. **Fill the brief.** Eight slots: goal and audience, deliverable and format, inputs, constraints, quality bar, examples, process, target tool.
-4. **Ask only what matters.** At most 3 questions, in one message, each with 2 to 4 options and the recommended one first. Reply "go" to accept every default. If nothing is truly unclear, it asks nothing and lists its assumptions.
+4. **Ask only what matters.** At most 3 questions, in one message, each with 2 to 4 options and the recommended one first. Reply "go" to accept every default. If nothing is truly unclear, it asks nothing and lists its assumptions. If you want no approvals for something public or costly, it names the risk and offers a light approval first.
 5. **Pick a shape.**
    - **A:** a single-task prompt.
    - **B:** a build spec for a coding agent, with a kickoff prompt and a resume prompt for the next session.
    - **C:** a system prompt for an AI agent inside a product.
-6. **Write it,** turning every taste word ("clean", "modern", "enterprise grade") into criteria.
+6. **Write it,** turning every taste word ("clean", "modern", "enterprise grade") into criteria. A pasted key, token or password stays out: the prompt reads it from an environment variable.
 7. **Adapt it** to the target: small or local model, reasoning model, coding agent, or chat assistant.
 8. **Review it** as an output, in order: delivery (everything asked for is there), conformance (only what was asked, in the right shape), fidelity (nothing about you is invented), consistency, fitness (a newcomer could run it, "done" is checkable, every irreversible step has a gate) and finish (no placeholders). When two versions both pass, the shorter one wins.
 9. **Deliver** the prompt, up to 5 assumptions, and one line on where to paste it.
@@ -508,8 +509,8 @@ guessproof/
     README.md               what can be run, what it costs, and what has been run
     agent-gates/            tests for the gates script
     repo/                   checks on the skills' format, the manifests and the links
-    wellasked/              golden set for wellasked: 14 cases, grader questions
-    triggers/               10 requests that check which skill loads
+    wellasked/              golden set for wellasked: 17 cases, grader questions
+    triggers/               12 requests that check which skill loads
     build_plugin_evals.py   turns the two sets above into cases for `claude plugin eval`
     plugin-eval/            the generated cases
     supervisor-pilot/       two tasks with hidden tests, not yet run

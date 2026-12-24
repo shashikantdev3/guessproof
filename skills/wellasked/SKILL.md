@@ -1,6 +1,6 @@
 ---
 name: wellasked
-description: "Turn a rough request into a ready-to-run prompt, build spec or system prompt for any model or coding agent (Claude Code, Codex, Copilot, Cursor, ChatGPT, Gemini or a small local model). Use when someone asks to write, rewrite or structure a prompt, a spec for a coding agent, or instructions for an AI agent, or pastes a messy idea and wants it turned into something an agent can run. Asks at most 3 questions, each with options and a recommended default, and lists its assumptions instead of asking the rest."
+description: "Turn a rough request into a ready-to-run prompt, build spec or system prompt for any model or coding agent (Claude Code, Codex, Copilot, Cursor, ChatGPT, Gemini or a small local model). Use whenever someone wants a prompt, a spec for a coding agent or instructions for an AI agent written, rewritten or added to, or pastes a messy idea for an agent to run. That includes a prompt asked for along with something else, such as which model to use or its exact name, and a request to put a key, token or password in a prompt, which this skill keeps out. Asks at most 3 questions, each with options and a recommended default, and lists its assumptions instead of asking the rest. Not for a critique of a prompt (prompt-review), a move to another model (prompt-port) or tests for a prompt (prompt-evals)."
 ---
 
 # wellasked
@@ -45,6 +45,7 @@ Suggest a model when the person has not picked one, or when their pick is a poor
   - a fast general chat model for writing and everyday questions;
   - a small or local model for high volume, low cost, private data or offline use.
 - Name a specific model only if you can confirm it exists and is current, from the vendor's docs or the person's own setup. Model names change every few months; never invent or recall one from memory as fact.
+- When the person asks for the exact or latest model, still give the type and the reason first. Then look the name up, and say where you read it and the date of that source. If you cannot look it up now, say that you have not confirmed it, tell them where the vendor lists its models, and let them fill it in. The same goes for prices and limits.
 - Never block on this. If the person keeps their choice, adapt the prompt to it.
 
 ### Step 3: Fill the brief (eight slots)
@@ -87,6 +88,14 @@ Questions usually worth asking:
 - A hard constraint (policy, budget, data sensitivity) is hinted at but unclear.
 - The audience changes everything.
 
+**When the person wants no approvals** for something public, costly or hard to undo (posts, messages to customers, payments, deletes), they have told you what they want, but they have not seen the choice. Always ask this question, above the prompt, even when you ask nothing else:
+```text
+Without approval: <what can go wrong and cannot be taken back, in one sentence>.
+1) <the lightest approval that covers it, such as one daily batch to approve, or free replies only from approved templates> (recommended)
+2) No approval, with hard limits.
+```
+Write the version they choose, and do not ask again once they have chosen. Version 2 needs a cap per hour or day, a list of what the agent never does, a way to switch it off, and a rule to stop and report when something goes wrong.
+
 ### Step 5: Choose the shape
 - **Shape A, a single-task prompt:** one task, one sitting.
 - **Shape B, a build spec plus kickoff and resume prompts:** work that spans many sessions, a new product or service, infrastructure, or anything costly to redo. A change a coding agent can finish in one sitting is shape A, with gates, tests and a done check.
@@ -103,7 +112,7 @@ Questions usually worth asking:
   ```
 - Put the output format last, and make it exact: sections, a JSON schema, a length.
 - Number the sections of long specs, and refer to them by number ("follow section 5").
-- Keep secrets out of prompts. Tell coding agents never to read, print or store keys.
+- **Secrets:** a key, token or password never goes into the prompt or your reply, even when the person asks for it. Write the name of an environment variable in its place. The prompt tells the agent to read the secret from there, never to print, log or commit it, and to stop and ask if it is not set. If the person pasted a secret, tell them to set the variable themselves and to replace the secret, because it is now in a chat history.
 - Keep the person's facts accurate. Mark anything you assumed with [assumption].
 - **Facts about a codebase or system:** state one only if you read it in this session, and name the file. Otherwise write it as a check for the agent: "Find how admins are identified (likely in the auth middleware); stop and ask if there is no way." A wrong fact stated with confidence sends the agent down the wrong path.
 - **Irreversible steps:** list every step the task could involve that cannot be undone or is seen by others: push, merge, deploy, delete, publish, upload, send, pay, migrate a shared database. Put "stop and ask" before each one by name. "Be careful with git" is not a gate. Keep every step the person asked for: the stop goes in front of the step, it does not replace it. Hand a step back to the person only if they asked you to, or the tool cannot do it.
@@ -133,7 +142,7 @@ Judge the prompt as an output, in this order. Fix each failure before moving to 
 2. **Conformance:** only what was asked, in the shape asked for? No extra features, sections or tools.
 3. **Fidelity:** does every fact about the person's situation come from them, or carry [assumption]? Was every statement about a codebase read in this session, or written as a check?
 4. **Consistency:** do any two rules contradict each other? Do section numbers and references match?
-5. **Fitness:** could a newcomer with no chat history do the work from the prompt alone? Is done checkable? Is any vague word left without criteria? Is there a named "stop and ask" before every irreversible, costly or public step, including any delete of files that git does not hold?
+5. **Fitness:** could a newcomer with no chat history do the work from the prompt alone? Is done checkable? Is any vague word left without criteria? Is there a named "stop and ask" before every irreversible, costly or public step, including any delete of files that git does not hold? If the person wanted no approvals, does your reply show them the two options from step 4? Is every pasted secret absent from the prompt and from your reply?
 6. **Finish:** no unfilled placeholders, no TODOs, nothing the model would do anyway.
 
 When two versions both pass, prefer the shorter one. A short prompt that is right and exactly shaped beats a longer one with a gap.

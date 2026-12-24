@@ -1,6 +1,6 @@
 # Supervisor pilot
 
-**Status:** ready, not run. Parked until an API key is available, expected between 6 and 8 December 2026.
+**Status:** ready, not run (25 December 2026). It needs an API key with a spending cap. Estimated cost for the 4 runs: $2 to $6 at list price, not measured; set the cap at $10.
 
 The pilot from [the benchmark plan](../supervisor-benchmark-plan.md): 2 tasks, 1 run per arm, 4 runs in all. Its job is to measure the cost per run and to confirm that the workers' cost is counted, before any budget is set for the full study. It runs on the twosystems harness (`bench/` in the twosystems repository).
 
@@ -26,19 +26,16 @@ On the control task the supervisor should do the work itself and start no worker
 | Visible tests after that fix | Pass | Pass |
 | The other task's fix solves this task | No | Not applicable |
 
+## What this pilot cannot show
+
+Its hidden tests are public, in this repository. In the supervisor arm, adding the marketplace clones the whole repository, so the tests are also on disk, and both arms can search the web. Use the pilot for the cost per run and for whether workers are counted. Do not use its pass rate as evidence. The full study needs tasks that stay out of public repositories until its runs are done.
+
+The supervisor arm installs whatever version is on GitHub that day. Write down the commit with the results.
+
 ## Before running
 
-1. **Commit the fixture.** It sits in `D:\Github_Repos\bench-fixture-ledger` and is not a git repository yet. Commit it once, then put its full commit hash in both `commit` fields of `study.json`:
-
-   ```powershell
-   cd D:\Github_Repos\bench-fixture-ledger
-   git init
-   git add .
-   git commit -m "ledger fixture for the supervisor pilot"
-   git rev-parse HEAD
-   ```
-
-2. **Put the Claude Code CLI on PATH** (`claude --version` should work), and give the harness an API key with a spending cap set in the Anthropic Console.
+1. **Check the fixture.** It is a git repository beside this one, `bench-fixture-ledger`, at the commit in `study.json`. `git status` there should be clean.
+2. **Give the harness the Claude Code CLI and a key.** `{claude}` in `study.json` becomes the `BENCH_CLAUDE` environment variable, or `claude` from PATH when it is not set. Use an API key with a spending cap set in the Anthropic Console.
 3. **Run it** from the twosystems `bench` folder, after your go:
 
    ```powershell

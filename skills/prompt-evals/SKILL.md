@@ -116,6 +116,7 @@ An output that is shorter, correct and exactly shaped beats a longer one with a 
 ### Step 6: Choose how to run it
 - **By hand:** a checklist table with a pass/fail column. Fine for under 15 cases and a first look.
 - **One script:** in the project's own language, with no eval framework. It reads `cases.jsonl`, calls the model with the prompt and each input, runs the checks, and writes a results file. Keys come from environment variables, never from the code.
+- **A Claude Code skill or plugin:** write the cases for `claude plugin eval`, which is built in. It runs each case with and without the plugin and shows the difference. Every run is a paid model call; set `--max-cost-usd`.
 - **The project's eval tool:** if the project already uses one, write the cases in its format. Do not add a new framework for a small set.
 
 ### Step 7: Run and report

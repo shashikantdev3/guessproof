@@ -1,14 +1,20 @@
 """Tests for skills/agent-gates/scripts/gates.py. Run: python3 evals/agent-gates/test_gates.py"""
+import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[2] / "skills/agent-gates/scripts/gates.py"
 sys.path.insert(0, str(SCRIPT.parent))
 import gates  # noqa: E402
+
+SHELLS = list(gates.SHELLS)
 
 
 class Gates(unittest.TestCase):
@@ -20,8 +26,21 @@ class Gates(unittest.TestCase):
             "test": "vitest run", "deploy": "terraform apply", "migrate": "prisma migrate deploy"}}, indent=2))
 
     def run_(self, *args):
-        r = subprocess.run([sys.executable, str(SCRIPT), *args], cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
-        return r.returncode, r.stdout + r.stderr
+        """One run of the script, in this process: a new Python for each run made the suite take a minute."""
+        gates.walk.__kwdefaults__["found"].clear()
+        gates.SHELLS[:] = SHELLS
+        out, home = io.TextIOWrapper(io.BytesIO(), encoding="utf-8"), os.getcwd()
+        os.chdir(self.dir)
+        try:
+            with redirect_stdout(out), mock.patch.object(sys, "argv", ["gates.py", *args]):
+                code = gates.main()
+        except SystemExit as stop:
+            code = 1 if isinstance(stop.code, str) else stop.code
+            out.write(str(stop.code))
+        finally:
+            os.chdir(home)
+        out.flush()
+        return code, out.buffer.getvalue().decode("utf-8")
 
     def data(self, change=None):
         path = self.dir / ".agents/gates.json"
@@ -75,6 +94,25 @@ class Gates(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("Keep me.", (self.dir / "AGENTS.md").read_text(encoding="utf-8"))
         self.assertEqual(self.run_("build")[0], 0, "a second build must change nothing")
+        r = subprocess.run([sys.executable, str(SCRIPT), "check"], cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("OK:", r.stdout)
+
+    def test_every_shell_rule_covers_powershell_too(self):
+        self.sorted_list()
+        self.run_("build")
+        perms = json.loads((self.dir / ".claude/settings.json").read_text(encoding="utf-8"))["permissions"]
+        for kind, command in (("ask", "git push"), ("ask", "terraform apply"), ("ask", "Remove-Item"), ("deny", "git push -f")):
+            for shell in ("Bash", "PowerShell"):
+                self.assertIn(f"{shell}({command} *)", perms[kind])
+
+    def test_a_bash_only_list_still_builds_but_says_what_is_open(self):
+        self.sorted_list()
+        self.data(lambda d: d.update(shells=["Bash"]))
+        code, out = self.run_("build")
+        self.assertEqual(code, 0, out)
+        self.assertIn("PowerShell tool", out)
+        self.assertNotIn("PowerShell(", (self.dir / ".claude/settings.json").read_text(encoding="utf-8"))
 
     def test_any_hand_edit_fails_the_check(self):
         self.sorted_list()

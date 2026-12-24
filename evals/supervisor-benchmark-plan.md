@@ -10,7 +10,7 @@ A cheaper run that fails more often is not a saving. Cost is never reported with
 
 ## Where it runs
 
-On the benchmark harness that twosystems decision 0008 describes: paired runs with a tool off and on, run one at a time, with the provider's usage recorded. The supervisor is the first tool under test. The harness does not exist yet; building it is twosystems work.
+On the benchmark harness that twosystems decision 0008 describes: paired runs with a tool off and on, run one at a time, with the provider's usage recorded. The supervisor is the first tool under test. The harness is `bench/` in the twosystems repository, tested there with a stub agent.
 
 ## Design
 
@@ -47,7 +47,7 @@ Tasks come from a repository with plain local tests, so no Docker is needed. two
 
 ## Two things to fix or confirm first
 
-1. **The twosystems task meter leaves out subagent usage.** The Claude Code plugin's task meter records only main-loop requests (turns with no agent id), so worker requests are missing. Measured with the meter alone, the supervisor arm would look cheaper than it is. The twosystems session proposes fixing this first; until then, use the headless JSON totals for this study.
+1. **Fixed: the twosystems task meter left out subagent usage.** Its changelog says the meter now records every subagent request and the model it ran on. This study still uses the headless JSON totals.
 2. **Confirm the headless totals include workers.** In the pilot, check that the per-model breakdown lists Haiku in arm B. If it does not, the totals miss the workers' cost and cannot be used.
 
 ## Decision rule, fixed before any run
@@ -61,9 +61,9 @@ Three runs per arm give wide intervals; a small effect will show as "no clear di
 
 ## Steps
 
-1. **Prerequisites:** Node 22 (installed), the Claude Code CLI on PATH (not yet; only the Desktop app's bundled copy is present), and an API key with a spending cap set in the Console.
-2. **Build the harness** in twosystems: task setup, a run loop, result files, bootstrap intervals.
-3. **Fix the meter**, or rely on the headless totals after the pilot check above.
+1. **Prerequisites:** Node 22, the Claude Code CLI (on PATH, or its full path in `BENCH_CLAUDE`), and an API key with a spending cap set in the Console.
+2. **Build the harness:** done.
+3. **Fix the meter:** done.
 4. **Write the 8 tasks** and their hidden tests. Check that each hidden test fails before the fix and passes after a known good fix.
 5. **Pilot:** 2 tasks, 1 run per arm. Measure the cost per run and confirm worker costs are counted.
 6. **Budget:** cost per run from the pilot, times 48, plus 20%. You approve the cap before the full study.

@@ -72,7 +72,7 @@ With Node.js, `npx skills add shashikantdev3/guessproof --skill supervisor --ski
 | The `agents` list in the supervisor works only in VS Code's Local harness | Confirmed | VS Code subagents page, dated 25 Nov 2026 |
 | A model passed when a subagent starts beats the agent's own `model`; choices are checked against the main model's cost tier | Confirmed for the Local harness only | VS Code subagents page |
 | The same model rule in VS Code's newer Copilot harness, the CLI and the cloud agent | Not confirmed | The pages do not say |
-| Prompt files run only in the Local harness, which VS Code plans to remove in February 2027 | Confirmed | VS Code prompt files page, dated 25 Nov 2026 |
+| Prompt files run only in the Local harness, which is deprecated and will be removed by February 2027. VS Code says to convert them to skills | Confirmed | VS Code prompt files page, dated 15 Dec 2026 |
 | Billing: AI Credits since 1 June 2026, 1 credit = $0.01, charged on input, output and cached tokens at the model's rate; subagents make their own billed requests | Confirmed | GitHub changelog, 1 June 2026; GitHub "Models and pricing"; VS Code subagents page |
 | Copilot Fusion: effort levels Standard (one model per task), High and Max; patterns Single, Cascade and Critique; each model billed at its own rate; 30% off model costs on paid plans through 31 Dec 2026; does not start subagents; available in VS Code, Visual Studio, the CLI, the Copilot app, JetBrains IDEs, GitHub.com and Mobile | Confirmed | GitHub "About GitHub Copilot Fusion" |
 | Code completions and next edit suggestions are not billed in credits | Confirmed | GitHub "Usage-based billing for organizations and enterprises" |

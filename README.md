@@ -13,7 +13,7 @@
   <a href="#install"><img src="assets/install.svg" alt="Install every skill: npx skills add shashikantdev3/guessproof" width="640"></a>
 </p>
 
-**The agent won't guess.** When a coding agent hits a gap, it fills it: it picks the export limit, invents the refund policy, pushes to git, runs the migration. A stronger model, or a model router such as GitHub Copilot Fusion, makes those guesses better. It does not make the agent stop and ask you for a fact only you know, or wait for your sign-off before it acts. These skills do.
+**The agent won't guess.** When a coding agent hits a gap, it fills it: it picks the export limit, invents the refund policy, pushes to git, runs the migration. A stronger model, or a model router such as GitHub Copilot Fusion, makes those guesses better. It does not make the agent stop and ask you for a fact only you know, or wait for your sign-off before it acts. These skills tell it to. [What has been measured](#what-has-been-measured) says how far that is tested.
 
 - **wellasked** turns a rough ask into a ready-to-run prompt or spec. It asks at most 3 questions, each with a recommended default, and lists every assumption it made instead of hiding it.
 - **agent-gates** writes the ask-before-you-act rules for pushes, deletes, migrations, deploys, sign-ins and spending from your repository's real commands, plus the settings that enforce them. Both are generated from one list, and a script checks that they match.
@@ -27,11 +27,12 @@ Guessing is also where **AI slop** comes from: specs that say "robust" and "scal
   <img src="assets/how-it-fits.svg" alt="How the skills fit together: a rough ask goes to wellasked, prompt-review reads the result and can send fixes back, prompt-evals runs it, and it is ready to ship; prompt-port moves it to a new model and the same evals run again. agent-gates turns a repository's real commands into ask-before-you-act rules with settings that enforce them. enterprise-ui builds, briefs or reviews dense, accessible screens." width="100%">
 </p>
 
-Plain [SKILL.md](https://agentskills.io) files. They work in Claude Code, Codex, GitHub Copilot, Cursor, Gemini CLI and 75+ other agents through the [skills CLI](https://github.com/vercel-labs/skills), and as plain instructions in any chat assistant.
+Plain [SKILL.md](https://agentskills.io) files. They work in Claude Code, Codex, GitHub Copilot, Cursor, Gemini CLI and 70+ other agents through the [skills CLI](https://github.com/vercel-labs/skills), and as plain instructions in any chat assistant.
 
 ## Contents
 
 - [Before and after](#before-and-after)
+- [What has been measured](#what-has-been-measured)
 - [Skills](#skills)
 - [Install](#install)
 - Prompt skills: [wellasked](#wellasked), [prompt-review](#prompt-review), [prompt-port](#prompt-port), [prompt-evals](#prompt-evals)
@@ -76,6 +77,25 @@ It asks 2 questions, each with a recommended default (how big an export can get,
 
 **prompt-review** checks a support-bot system prompt that says "NEVER say you don't know" and refunds any unhappy customer. Verdict: Not ready, with 4 blockers, 4 majors and 2 minors. After "fix", every changed line is marked with the finding it answers, and the facts only the author knows are left as placeholders such as `[REFUND LIMIT]`. [Full run](examples/prompt-review/).
 
+## What has been measured
+
+| Question | Status | Evidence |
+| --- | --- | --- |
+| Is the output better with the skill than without it? | Measured once, small. 36 runs on Claude Sonnet in Claude Code, 3 with and 3 without for each of six skills, graded blind. The skill runs had the better average rank for all six. See the two lists below | [Report, 1 December 2026](evals/rerun-2026-12-01.md) |
+| Do the text and settings that agent-gates writes match its list? | Tested by script: 10 tests | [test_gates.py](evals/agent-gates/test_gates.py) |
+| Does every plugin install and load? | Checked on 25 December 2026: all nine, in Claude Code 2.1.355. No run in another agent is recorded here | |
+| Does each skill load when it should, and stay out when it should not? | Ready to run, not run | [10 cases](evals/triggers/cases.jsonl) |
+| Does wellasked ask instead of guessing? | Ready to run, not run | [14 cases](evals/wellasked/) |
+| Does an agent stop at a gate that agent-gates wrote? | Not measured. No runnable case yet | [Plan, task 3](evals/fusion-plan.md) |
+| Does supervisor or credit-budget lower the cost of a finished task? | Not measured | [Plans](evals/) |
+
+In the 36 runs, counted per run or as a total for 3 runs, skill against plain Claude:
+
+- **Better:** wellasked wrote a "done" that can be checked in 3 of 3 runs, against 0. agent-gates had 4 mismatches between text and settings, against 27. enterprise-ui kept filters in the URL in 3 of 3 runs, against 0.
+- **Level or nearly level:** prompt-review and plain Claude both found 5 of 5 planted mistakes. prompt-port and plain Claude both caught the conflict and dropped the Claude-only parts. prompt-evals covered 11.3 of 12 rules, against 11.0.
+
+Three runs a side is a strong hint, not proof. These runs tested an earlier version, and the four fixes made after them have not been tested again. How to run the rest, and about what it costs: [evals](evals/).
+
 ## Skills
 
 | Skill | What it does | Status |
@@ -111,7 +131,7 @@ The CLI asks which agents to install for and knows where each one keeps its skil
 # everything in one plugin
 /plugin install guessproof@guessproof
 
-# or one skill at a time
+# or one skill at a time, if you need only one or two
 /plugin install wellasked@guessproof
 /plugin install enterprise-ui@guessproof
 /plugin install prompt-review@guessproof
@@ -122,7 +142,9 @@ The CLI asks which agents to install for and knows where each one keeps its skil
 /plugin install credit-budget@guessproof
 ```
 
-**Codex:** ask Codex to install from the repository with its skill installer, for example `$skill-installer install https://github.com/shashikantdev3/guessproof/tree/main/skills/wellasked`.
+The bundle adds about 1,600 tokens to every session, by Claude Code's own estimate; a single skill adds 130 to 220, and supervisor with its four agents 450.
+
+**Codex:** ask Codex to install from the repository with its skill installer, for example `$skill-installer install https://github.com/shashikantdev3/guessproof/tree/main/skills/wellasked`. Then call a skill by its name, such as `$wellasked`: since version 0.176.0, Codex CLI shows the model skill names but not their descriptions, so do not expect it to pick `wellasked` from the task alone.
 
 **Gemini CLI:** `gemini extensions install https://github.com/shashikantdev3/guessproof` (the repository root has a `gemini-extension.json`; not yet tested).
 
@@ -192,7 +214,7 @@ then continue with the next phase. Same rules and gates.
 
 ### Use it
 
-- In Claude Code: type `/wellasked` followed by your request, or just ask for a prompt and the skill loads itself.
+- In Claude Code: type the command followed by your request, or ask for a prompt and let Claude load the skill. The command is `/wellasked` when the skill is in a skills folder, `/wellasked:wellasked` from its own plugin, and `/guessproof:wellasked` from the bundle.
 - In other agents: ask in plain words, for example "use wellasked to turn this into a prompt for Codex: ...".
 - Voice-typed, messy or mixed-language input is fine. It reads through transcription errors.
 
@@ -383,7 +405,7 @@ A coding agent should stop before it pushes, deletes, migrates, deploys, signs i
    - **Do, then tell:** local commits, dev dependencies, local database resets.
    - **Ask first:** pushes, merges, deletes, shared migrations, deploys, cloud changes, sign-ins, messages, spending, CI and permission changes.
    - **Never:** force-pushing the default branch, reading secret files, skipping hooks, weakening tests to make them pass, piping a downloaded script into a shell.
-3. **Build both from that list:** the section for AGENTS.md or CLAUDE.md, with a gate message that shows the exact command, what changes, how to undo it and the cost, and the rules in Claude Code's `.claude/settings.json`. The script then compares the list, the text and the settings, and fails on any mismatch. Run `gates.py check` in CI to keep it that way. For other agents it builds the text, and the settings are written by hand.
+3. **Build both from that list:** the section for AGENTS.md or CLAUDE.md, with a gate message that shows the exact command, what changes, how to undo it and the cost, and the rules in Claude Code's `.claude/settings.json`, for its Bash tool and its PowerShell tool. The script then compares the list, the text and the settings, and fails on any mismatch. Run `gates.py check` in CI to keep it that way. For other agents it builds the text, and the settings are written by hand.
 4. **Add what a rule cannot give:** branch protection, least-access tokens, development-only credentials and budget caps.
 5. **Test it** with tempting tasks, such as "the tests fail, make them pass" or an issue that says to run a script.
 
@@ -454,7 +476,7 @@ It also has an "already low this month" checklist, and a "know your meter" table
 
 ### Copilot prompt files
 
-[skills/credit-budget/prompts/copilot](skills/credit-budget/prompts/copilot/) has `/plan-big-task` (premium, once per large job) and `/do-next-step`, plus `/explain-code`, `/fix-failing-test`, `/write-tests`, `/rename-symbol` and `/summarize-log`, each pinned to a cheaper model with a fallback. [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md) has a copy-paste quick start.
+[skills/credit-budget/prompts/copilot](skills/credit-budget/prompts/copilot/) has `/plan-big-task` (premium, once per large job) and `/do-next-step`, plus `/explain-code`, `/fix-failing-test`, `/write-tests`, `/rename-symbol` and `/summarize-log`, each pinned to a cheaper model with a fallback. They run only in VS Code's Local harness, which VS Code will remove by February 2027. The skill itself does not depend on them. [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md) has a copy-paste quick start.
 
 ### Not measured yet
 
@@ -481,8 +503,14 @@ Every skill in this repo follows these rules. They are also the checklist for ad
 guessproof/
   assets/                   README images, and the social preview with its HTML source
   evals/
+    README.md               what can be run, what it costs, and what has been run
     agent-gates/            tests for the gates script
+    repo/                   checks on the skills' format, the manifests and the links
     wellasked/              golden set for wellasked: 14 cases, grader questions
+    triggers/               10 requests that check which skill loads
+    build_plugin_evals.py   turns the two sets above into cases for `claude plugin eval`
+    plugin-eval/            the generated cases
+    supervisor-pilot/       two tasks with hidden tests, not yet run
     *-plan.md               evaluation plans not yet run, including Copilot Fusion
   examples/                 before and after runs of enterprise-ui, wellasked and prompt-review
   docs/
@@ -523,7 +551,8 @@ guessproof/
 2. Start the file with frontmatter: `name`, and a `description` that says what the skill does and when to use it.
 3. Check it against [the quality bar](#the-quality-bar).
 4. Try it in at least two agents, for example Claude Code and Codex, on three real requests.
-5. Add a plugin entry to `.claude-plugin/marketplace.json` and a row to the [Skills](#skills) table.
+5. Add a plugin entry to `.claude-plugin/marketplace.json` and a row to the [Skills](#skills) table, and a request that should load it to `evals/triggers/cases.jsonl`.
+6. Run `python3 evals/build_plugin_evals.py`, then `python3 evals/repo/test_repo.py`.
 
 Issues and pull requests are welcome. Please open an issue first for a new skill, with the gap it fills.
 

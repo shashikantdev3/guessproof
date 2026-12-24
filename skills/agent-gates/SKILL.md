@@ -87,7 +87,7 @@ If the instruction file or settings already exist, show the person the diff befo
 
 `gates.py check` compares the list, the text and the settings at any time, and exits 1 on a mismatch. Suggest it as a CI step.
 
-**Without the script.** Write the same list as a table, one row per gate, with a `Rule` column: `Bash(<command> *)` in `ask` or `deny`, `Read(./<path>)`, `Edit(./<path>)`, or "only instructions" and why. Copy the Action and commands into the template below, and the Rule column into the settings. Change the table first, never the copies. Then count: every `ask` and `never` row is in the text, and is in the settings or under "Only instructions"; every rule in the settings is in the table. Give the counts, and say they were checked by hand, which is weaker than the script: offer `gates.py check` for later. Two common slips: a rule with a pipe, such as `Bash(curl * | sh)`, never matches, because Claude Code splits the command at the pipe, so that gate is only instructions; and a command named in the settings but not in the text is a mismatch even when the text describes it in words.
+**Without the script.** Write the same list as a table, one row per gate, with a `Rule` column: `Bash(<command> *)` and the same rule as `PowerShell(<command> *)`, in `ask` or `deny`, `Read(./<path>)`, `Edit(./<path>)`, or "only instructions" and why. Copy the Action and commands into the template below, and the Rule column into the settings. Change the table first, never the copies. Then count: every `ask` and `never` row is in the text, and is in the settings or under "Only instructions"; every rule in the settings is in the table. Give the counts, and say they were checked by hand, which is weaker than the script: offer `gates.py check` for later. Three common slips: rules for Bash only, which leave Claude Code's PowerShell tool on Windows with no gate; a rule with a pipe, such as `Bash(curl * | sh)`, never matches, because Claude Code splits the command at the pipe, so that gate is only instructions; and a command named in the settings but not in the text is a mismatch even when the text describes it in words.
 
 ### Step 5: Add the controls a rule cannot give
 - the agent's sandbox or approval mode, and hooks that can block a call;
@@ -157,11 +157,11 @@ After 3 failed attempts at the same problem, stop and report what you tried. Do 
 ```
 
 ## Enforcement by tool
-Checked against each tool's docs in November 2026. Settings names change; confirm them again before writing them, and mark anything unconfirmed [check].
+Claude Code row checked on 25 December 2026, the others in November 2026. Settings names change; confirm them again before writing them, and mark anything unconfirmed [check].
 
 | Tool | Where enforcement lives |
 |---|---|
-| Claude Code | `permissions` in `.claude/settings.json` with `allow`, `ask` and `deny` lists, checked deny first; rules such as `Bash(git push *)` and `Read(./.env)`. A PreToolUse hook can block a call. |
+| Claude Code | `permissions` in `.claude/settings.json` with `allow`, `ask` and `deny` lists, checked deny first; rules such as `Bash(git push *)`, `PowerShell(git push *)` and `Read(./.env)`. Each shell tool needs its own rule; the script writes both. A PreToolUse hook can block a call. |
 | Codex | `approval_policy` (`on-request` or `never`) and `sandbox_mode` (`read-only`, `workspace-write` or `danger-full-access`) in `config.toml` |
 | GitHub Copilot cloud agent | Pushes only to its own `copilot/` branch and opens draft pull requests it cannot approve or merge; branch protection and rulesets apply |
 | Cursor | Run modes with an allowlist; plain-language blocks in `.cursor/permissions.json` under `autoRun`; sandbox settings in `.cursor/sandbox.json`. Its auto-review mode is not a security boundary. |
@@ -169,7 +169,7 @@ Checked against each tool's docs in November 2026. Settings names change; confir
 
 Prefix rules miss variants such as `git -C . push`. Use a hook, the sandbox or the credentials for hard limits.
 
-A deny rule on one command does not stop a script, a shell or a different flag that does the same thing. A rule that blocks reading `.env` does not stop `cat .env` in a shell, and a rule on `--force` misses `-f`. Gate the scripts too, keep secrets out of the repository, or limit the credentials, and list what stays open under "Only instructions".
+A deny rule on one command does not stop a script, a shell or a different flag that does the same thing. A rule that blocks reading `.env` also covers `cat .env` in Bash, but not `grep -r KEY .` or a script that opens the file itself, and a rule on `--force` misses `-f`. Gate the scripts too, keep secrets out of the repository, or limit the credentials, and list what stays open under "Only instructions".
 
 ## Common mistakes
 - Gating everything, so every yes becomes automatic.
@@ -230,4 +230,6 @@ No setting enforces these, so they rest on you: Delete or weaken a test to make 
 "deny": ["Read(./.env)"]
 ```
 
-Other controls to suggest: keep branch protection on `main`; give the agent a token that cannot push to `main`; point local runs at a development database only. Say what stays open: the Read rule does not stop every shell command that can print `.env`, so keep real keys out of the working copy.
+The script also writes each `Bash(...)` rule a second time as `PowerShell(...)`, left out here for length.
+
+Other controls to suggest: keep branch protection on `main`; give the agent a token that cannot push to `main`; point local runs at a development database only. Say what stays open: the Read rule does not stop a script or a recursive search that prints `.env`, so keep real keys out of the working copy.

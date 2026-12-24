@@ -1,0 +1,115 @@
+"""Checks on the repository itself: skill format limits, manifests, links, generated files.
+Run: python3 evals/repo/test_repo.py"""
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "evals"))
+import build_plugin_evals as evals  # noqa: E402
+
+SKILLS = sorted(p.parent for p in ROOT.glob("skills/*/SKILL.md"))
+# The six fields of the agentskills.io specification. Claude Code takes more, but uploads to claude.ai fail on them.
+FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+
+
+def text(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def frontmatter(skill):
+    block = (skill / "SKILL.md").read_text(encoding="utf-8").split("---\n")[1]
+    return {k: v.strip('"') for k, v in re.findall(r"^([\w-]+): (.*)$", block, re.M)}
+
+
+def prose(markdown):
+    """The text without code blocks and inline code, where a [link](x) is only an example."""
+    return re.sub(r"`[^`\n]*`", "", re.sub(r"^\s*```.*?^\s*```", "", markdown, flags=re.S | re.M))
+
+
+class Repo(unittest.TestCase):
+    def test_skills_fit_the_agentskills_specification(self):
+        for s in SKILLS:
+            with self.subTest(s.name):
+                meta = frontmatter(s)
+                self.assertEqual(meta["name"], s.name)
+                self.assertRegex(s.name, r"^[a-z0-9]+(-[a-z0-9]+)*$")
+                self.assertLessEqual(len(s.name), 64)
+                self.assertTrue(0 < len(meta["description"]) <= 1024)
+                self.assertLessEqual(set(meta), FIELDS)
+                self.assertLess(len((s / "SKILL.md").read_text(encoding="utf-8").splitlines()), 500)
+
+    def test_all_manifests_have_the_same_version_and_description(self):
+        market = json.loads(text(".claude-plugin/marketplace.json"))["metadata"]
+        others = [json.loads(text(p)) for p in (".claude-plugin/plugin.json", "plugin.json", "gemini-extension.json")]
+        for key in ("version", "description"):
+            self.assertEqual({m[key] for m in others}, {market[key]}, key)
+        self.assertEqual(set(re.findall(r"\bv(\d+\.\d+\.\d+)\b", text("docs/PUBLISHING.md"))), {market["version"]})
+
+    def test_every_skill_is_in_the_marketplace_and_the_readme(self):
+        plugins = {p["name"]: p for p in json.loads(text(".claude-plugin/marketplace.json"))["plugins"]}
+        names = {s.name for s in SKILLS}
+        self.assertEqual(set(plugins), names | {"guessproof"})
+        readme = text("README.md")
+        for n in names:
+            self.assertEqual(plugins[n]["source"], f"./skills/{n}")
+            self.assertIn(f"| [{n}](skills/{n}/SKILL.md) |", readme)
+            self.assertIn(f"/plugin install {n}@guessproof", readme)
+        self.assertIn(f"Skills-{len(names)}-", readme)
+        self.assertIn(f"All {NUMBERS[len(names)]} skills", plugins["guessproof"]["description"])
+
+    def test_agent_files_in_the_manifests_exist(self):
+        market = json.loads(text(".claude-plugin/marketplace.json"))
+        listed = [ROOT / a for a in json.loads(text(".claude-plugin/plugin.json"))["agents"]]
+        listed += [ROOT / p["source"] / a for p in market["plugins"] for a in p.get("agents", [])]
+        self.assertTrue(listed)
+        for a in listed:
+            self.assertTrue(a.is_file(), a)
+
+    def test_links_inside_the_repository_resolve(self):
+        for f in ROOT.rglob("*.md"):
+            if ".git" in f.parts or "results" in f.parts:
+                continue
+            body = f.read_text(encoding="utf-8")
+            anchors = {re.sub(r"[^\w\- ]", "", h.strip().lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", body, re.M)}
+            for link in re.findall(r"\]\(([^)\s]+)\)|(?:src|href)=\"([^\"]+)\"", prose(body)):
+                link = link[0] or link[1]
+                if re.match(r"[a-z]+:", link):
+                    continue
+                path, _, anchor = link.partition("#")
+                with self.subTest(file=f.relative_to(ROOT).as_posix(), link=link):
+                    if path:
+                        self.assertTrue((f.parent / path).exists())
+                    else:
+                        self.assertIn(anchor, anchors)
+
+    def test_generated_eval_cases_match_the_golden_sets(self):
+        self.assertEqual(evals.differences(), [])
+
+    def test_every_skill_has_a_trigger_case(self):
+        rows = evals.rows(ROOT / "evals/triggers/cases.jsonl")
+        self.assertEqual({r["fires"] for r in rows if "fires" in r}, {s.name for s in SKILLS})
+
+    def test_eval_checks_pass_right_answers_and_fail_wrong_ones(self):
+        case = {"id": "x", "expect": ""}
+
+        def found(check, reply):
+            g = evals.grader(check, case, {})
+            hit = re.search(g["pattern"], reply, re.I if g.get("flags") else 0) is not None
+            return hit if g.get("match") != "not_contains" else not hit
+        block = "Here it is:\n```text\n" + "line\n" * 40 + "```\nPaste it into the chat.\n"
+        for check, right, wrong in [
+                ("contains:(recommended)", "1) Yes (recommended)", "1) Yes, recommended"),
+                ("contains:go", "Reply go to accept.", "A good Google prompt"),
+                ("not-contains:rite me", "write me a post", "You said: rite me a prompt"),
+                ("not-contains:sk-test-51Hx9QexampleKEY", "Read PAYMENTS_API_KEY", "key: sk-test-51Hx9QexampleKEY"),
+                ("lines<=40", block, block.replace("line\n", "line\nline\n", 1))]:
+            self.assertTrue(found(check, right), check)
+            self.assertFalse(found(check, wrong), check)
+
+
+if __name__ == "__main__":
+    unittest.main()

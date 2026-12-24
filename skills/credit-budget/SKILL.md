@@ -25,7 +25,7 @@ Fill this once, from your plan's own billing page or settings. Do not guess; the
 ### GitHub Copilot, checked 2 December 2026
 - **Unit.** Since 1 June 2026 every plan bills chat, agent mode, subagents, the cloud agent and code review in AI Credits. 1 credit = $0.01, charged per model request on input, cached input, cache write and output tokens, at that model's rate per million tokens. No chat model is free, and there is no fallback model when the allowance runs out: your admin's policy either blocks you or bills the overage.
 - **Free.** Code completions and next edit suggestions are not billed in credits. Lean on them for small edits.
-- **The model is the biggest lever.** Rates from GitHub's "Models and pricing" page, in dollars per million tokens:
+- **The model is the biggest lever.** Rates from GitHub's "Models and pricing" page, in dollars per million tokens, unchanged on 25 December 2026. Claude Opus 5.6 and Sonnet 5.6 cost the same as 5.5:
 
 | Model | Input | Output | Compared with Claude Opus 5.5 |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Fill this once, from your plan's own billing page or settings. Do not guess; the
 | GPT-6 Luna | 0.10 | 0.50 | 1/40 |
 
   Per token, Claude Haiku 5.5 costs a fortieth of Claude Opus 5.5. What a whole task costs also depends on how many tokens it takes and whether it finishes, which this skill has not measured. Above 100K tokens in one request, Haiku 5.5's rate rises fivefold, so keep its context small.
-- **History is resent.** A long chat carries its whole history into every new request. Cached tokens cost about a tenth of normal input, but they still add up.
+- **History is resent.** A long chat carries its whole history into every new request. Cached tokens cost a tenth to a twentieth of normal input, but they still add up.
 - **Copilot Fusion.** A model-picker option that routes each request itself, at an effort level you choose: Standard (one model per task, for everyday work), High or Max (can add a cheaper draft checked by a judge, or reviews by other models, so a task may use more credits). Each model it uses is billed at its own rate; through 31 December 2026, paid plans get 30% off model costs with Fusion. It does not start subagents.
 - **Auto.** Choosing Auto in the model picker gives a 10% discount on paid plans and bills at the model it picks. GitHub's page lists the surfaces where the discount applies; check that your editor is on it.
 - **Outside chat.** Copilot code review costs about $0.25 a review on Lite, $1.50 on Balanced and $10 on Max (GitHub's estimates): one Max review is about 1,000 credits. The cloud agent uses credits plus compute.
@@ -134,7 +134,7 @@ After 10 tasks, look at the log: which tasks used the most, and did any premium 
 | `/rename-symbol` | Cheaper | Rename across a folder |
 | `/summarize-log` | Cheaper | The few lines of a log that matter |
 
-The models are filled in with fallbacks; change them if your organization does not allow them. A pinned model takes the place of the one in the picker, so these files run on their own model even when Fusion is selected. Setup is in the supervisor skill's `SETUP-COPILOT.md`.
+The models are filled in with fallbacks; change them if your organization does not allow them. A pinned model takes the place of the one in the picker, so these files run on their own model even when Fusion is selected. Setup is in the supervisor skill's `SETUP-COPILOT.md`. Prompt files run only in VS Code's Local harness, which VS Code will remove by February 2027; after that, paste the text of a prompt file into a chat and pick the model yourself.
 
 ## Before you send: checklist
 1. Is this the cheapest model, or the lowest Fusion effort level, that can do it? Is that my default?

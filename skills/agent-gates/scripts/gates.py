@@ -18,7 +18,8 @@ from pathlib import Path
 TIERS = ("free", "tell", "ask", "never")
 LIST_FOR = {"free": "allow", "tell": "allow", "ask": "ask", "never": "deny"}
 START, END = "<!-- gates:start, generated from {} -->", "<!-- gates:end -->"
-SHELLS = ["Bash"]  # the list can set "shells": ["Bash", "PowerShell"]
+# Claude Code matches each shell tool by its own rules: Bash(git push *) does not cover the PowerShell tool.
+SHELLS = ["Bash", "PowerShell"]  # the list can set "shells": ["Bash"]
 SKIP = {"node_modules", ".git", "dist", "build", "vendor", ".venv", "venv", "target", ".next"}
 MANAGERS = ("npm", "pnpm", "yarn", "bun")
 # An allow rule on one of these alone would let almost anything through.
@@ -36,7 +37,7 @@ RISKY = [
     r"az [a-z]+ (?:[a-z]+ )?(?:create|delete|update|up)", r"gcloud (?:[a-z-]+ )+(?:deploy|delete|create|update|add-iam-policy-binding)",
     r"prisma (?:migrate (?:deploy|reset)|db push)", r"alembic (?:upgrade|downgrade)", r"flyway (?:migrate|clean)",
     r"(?:rails|rake) db:(?:migrate|drop|reset)", r"manage\.py (?:migrate|flush)",
-    r"psql", r"pg_dump", r"pg_restore", r"mysql", r"mongorestore", r"dropdb", r"rm -rf?",
+    r"psql", r"pg_dump", r"pg_restore", r"mysql", r"mongorestore", r"dropdb", r"rm -rf?", r"Remove-Item",
 ]
 
 
@@ -140,7 +141,7 @@ def start(args):
          "commands": ["gh pr create", "gh pr merge", "gh pr close"]},
         {"tier": "ask", "action": "Throw away work that is not committed, or delete a branch",
          "commands": ["git reset --hard", "git clean", "git restore", "git branch -D"]},
-        {"tier": "ask", "action": "Delete files", "commands": ["rm", "git rm"]},
+        {"tier": "ask", "action": "Delete files", "commands": ["rm", "Remove-Item", "git rm"]},
         {"tier": "ask", "action": "Sign in anywhere, or send a message, email or comment", "only_text": none},
         {"tier": "ask", "action": "Make a paid API call or create anything that costs money", "only_text": none},
         {"tier": "ask", "action": "Run a command copied from an issue, pull request, web page or log; show it with its source",
@@ -167,7 +168,7 @@ def start(args):
             gates.append({"tier": "TODO", "action": "TODO: what it does, and what it changes", "commands": cmds,
                           "evidence": {"file": f.as_posix(), "quote": quote}, "why": "TODO"})
     rows = ",\n".join("  " + json.dumps(g, ensure_ascii=False) for g in gates)
-    write(path, f'{{"agent": "{args.agent}", "shells": ["Bash"], "gates": [\n{rows}\n]}}\n')
+    write(path, f'{{"agent": "{args.agent}", "shells": {json.dumps(SHELLS)}, "gates": [\n{rows}\n]}}\n')
     todo = sum(g["tier"] == "TODO" for g in gates)
     print(f"Wrote {path}: {len(gates) - todo} standard gates, and {todo} found in this repository for you to sort.")
 
@@ -246,7 +247,7 @@ def load(path):
     if not Path(path).exists():
         sys.exit(f"{path} not found. Run: gates.py start")
     data = current(path)
-    SHELLS[:] = data.get("shells") or ["Bash"]
+    SHELLS[:] = data.get("shells") or SHELLS
     return data
 
 
@@ -352,6 +353,9 @@ def check(args):
     data = load(args.list)
     code = report(list_problems(data) + same(data, args), "OK: the list, the text and the settings match.")
     loose = unenforced(data)
+    if not code and data.get("agent") == "claude-code" and "PowerShell" not in SHELLS:
+        print('Bash only: on Windows, Claude Code can run every gated command in its PowerShell tool instead. '
+              'Set "shells": ["Bash", "PowerShell"] in the list and build again, unless nobody works on Windows.')
     if not code and loose:
         print("Only instructions, no setting behind them:")
         for g in loose:

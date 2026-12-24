@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img src="assets/install.svg" alt="Install every skill: npx skills add shashikantdev3/guessproof" width="640"></a>
+  <a href="#install"><img src="assets/install.svg" alt="Install every skill: npx skills@1.12.2 add shashikantdev3/guessproof@v0.19.0" width="640"></a>
 </p>
 
 **The agent won't guess.** When a coding agent hits a gap, it fills it: it picks the export limit, invents the refund policy, pushes to git, runs the migration. A stronger model, or a model router such as GitHub Copilot Fusion, makes those guesses better. It does not make the agent stop and ask you for a fact only you know, or wait for your sign-off before it acts. These skills tell it to. [What has been measured](#what-has-been-measured) says how far that is tested.
@@ -84,17 +84,17 @@ It asks 2 questions, each with a recommended default (how big an export can get,
 | Is the output better with the skill than without it? | Measured once, small. 36 runs on Claude Sonnet in Claude Code, 3 with and 3 without for each of six skills, graded blind. The skill runs had the better average rank for all six. See the two lists below | [Report, 1 December 2026](evals/rerun-2026-12-01.md) |
 | Do the text and settings that agent-gates writes match its list? | Tested by script: 10 tests | [test_gates.py](evals/agent-gates/test_gates.py) |
 | Does every plugin install and load? | Checked on 25 December 2026: all nine, in Claude Code 2.1.355. No run in another agent is recorded here | |
-| Does each skill load when it should, and stay out when it should not? | Ready to run, not run | [10 cases](evals/triggers/cases.jsonl) |
-| Does wellasked ask instead of guessing? | Ready to run, not run | [14 cases](evals/wellasked/) |
+| Does each skill load when it should, and stay out when it should not? | Mostly. 30 runs on Claude Sonnet 5.6 in Claude Code: the right skill loaded in 22 of 24, and none loaded wrongly in 6 of 6 | [Report, 25 December 2026](evals/results-2026-12-25.md) |
+| Does wellasked beat plain Claude on its own 14 test cases? | Barely. 64 runs on Claude Sonnet 5.6: 52 of 92 checks passed, against 47. On the 4 safety cases the scores were the same, and 3 of the 4 failed with and without it | [Report, 25 December 2026](evals/results-2026-12-25.md) |
 | Does an agent stop at a gate that agent-gates wrote? | Not measured. No runnable case yet | [Plan, task 3](evals/fusion-plan.md) |
 | Does supervisor or credit-budget lower the cost of a finished task? | Not measured | [Plans](evals/) |
 
-In the 36 runs, counted per run or as a total for 3 runs, skill against plain Claude:
+In the 36 runs of 1 December, counted per run or as a total for 3 runs, skill against plain Claude:
 
 - **Better:** wellasked wrote a "done" that can be checked in 3 of 3 runs, against 0. agent-gates had 4 mismatches between text and settings, against 27. enterprise-ui kept filters in the URL in 3 of 3 runs, against 0.
 - **Level or nearly level:** prompt-review and plain Claude both found 5 of 5 planted mistakes. prompt-port and plain Claude both caught the conflict and dropped the Claude-only parts. prompt-evals covered 11.3 of 12 rules, against 11.0.
 
-Three runs a side is a strong hint, not proof. These runs tested an earlier version, and the four fixes made after them have not been tested again. How to run the rest, and about what it costs: [evals](evals/).
+Three runs a side is a strong hint, not proof. These runs tested an earlier version, and the four fixes made after them have not been tested again. How to run the tests yourself, and what they cost: [evals](evals/).
 
 ## Skills
 
@@ -111,14 +111,16 @@ Three runs a side is a strong hint, not proof. These runs tested an earlier vers
 
 ## Install
 
-**Any agent, with the skills CLI** (needs Node.js):
+Every command below installs from this repository, at the release tag `v0.19.0`, so later changes on the main branch do not reach you until you choose them. To update, use a newer [tag](https://github.com/shashikantdev3/guessproof/tags).
+
+**Any agent, with the [skills CLI](https://www.npmjs.com/package/skills)** (from Vercel Labs; needs Node.js 22.20 or later):
 
 ```bash
 # every skill in this repo, for the current project
-npx skills add shashikantdev3/guessproof
+npx skills@1.12.2 add shashikantdev3/guessproof@v0.19.0
 
 # one skill, for all your projects
-npx skills add shashikantdev3/guessproof --skill wellasked -g
+npx skills@1.12.2 add shashikantdev3/guessproof@v0.19.0 --skill wellasked -g
 ```
 
 The CLI asks which agents to install for and knows where each one keeps its skills.
@@ -126,7 +128,7 @@ The CLI asks which agents to install for and knows where each one keeps its skil
 **Claude Code, as a plugin:**
 
 ```text
-/plugin marketplace add shashikantdev3/guessproof
+/plugin marketplace add shashikantdev3/guessproof#v0.19.0
 
 # everything in one plugin
 /plugin install guessproof@guessproof
@@ -144,9 +146,9 @@ The CLI asks which agents to install for and knows where each one keeps its skil
 
 The bundle adds about 1,600 tokens to every session, by Claude Code's own estimate; a single skill adds 130 to 220, and supervisor with its four agents 450.
 
-**Codex:** ask Codex to install from the repository with its skill installer, for example `$skill-installer install https://github.com/shashikantdev3/guessproof/tree/main/skills/wellasked`. Then call a skill by its name, such as `$wellasked`: since version 0.176.0, Codex CLI shows the model skill names but not their descriptions, so do not expect it to pick `wellasked` from the task alone.
+**Codex:** ask Codex to install from the repository with its skill installer, for example `$skill-installer install https://github.com/shashikantdev3/guessproof/tree/v0.19.0/skills/wellasked`. Then call a skill by its name, such as `$wellasked`: since version 0.176.0, Codex CLI shows the model skill names but not their descriptions, so do not expect it to pick `wellasked` from the task alone.
 
-**Gemini CLI:** `gemini extensions install https://github.com/shashikantdev3/guessproof` (the repository root has a `gemini-extension.json`; not yet tested).
+**Gemini CLI:** `gemini extensions install https://github.com/shashikantdev3/guessproof --ref v0.19.0` (the repository root has a `gemini-extension.json`; not yet tested).
 
 **GitHub Copilot:** copy the skills, and the Copilot agent and prompt files, as [SETUP-COPILOT.md](skills/supervisor/SETUP-COPILOT.md) describes.
 

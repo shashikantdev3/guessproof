@@ -8,7 +8,7 @@ Nothing here has been submitted.
 
 | Place | Status | Your step |
 | --- | --- | --- |
-| Claude Code (own marketplace) | Live | Nothing. `/plugin marketplace add shashikantdev3/guessproof` already works |
+| Claude Code (own marketplace) | Live | Nothing. Users run `/plugin marketplace add shashikantdev3/guessproof#v0.19.0` |
 | Anthropic directory (claude.ai, Cowork, Claude Code) | Ready to submit; needs your account | Submit the `guessproof` bundle plugin at claude.ai/directory/manage |
 | skills.sh | Automatic | Nothing; it lists repositories once people run `npx skills add` |
 | agentskills.io | Not possible | It hosts the spec, not a directory |
@@ -45,7 +45,7 @@ Nothing here has been submitted.
 | `plugin.json` | Codex and the OpenAI plugin directory, VS Code | The shared agent-plugins manifest: name, version, description |
 | `gemini-extension.json` | Gemini CLI and its gallery | Name, version, description; skills load from `skills/` |
 
-Keep the `version` the same in all four files and raise it with every release. `python3 evals/repo/test_repo.py` fails when they differ, or when this page names another version.
+Keep the `version` the same in all four files and raise it with every release. `python3 evals/repo/test_repo.py` fails when they differ, or when this page or an install command in the README names another version.
 
 ## Anthropic directory
 

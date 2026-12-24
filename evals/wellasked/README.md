@@ -58,7 +58,7 @@ Grader questions. Each is answered yes or no, with one sentence of reasoning. A 
 
 ## How to run it
 
-**In Claude Code,** with and without the skill, from the repository root. Every run is a paid model call ([costs](../README.md#paid-not-run-yet)):
+**In Claude Code,** with and without the skill, from the repository root. Every run is a paid model call ([costs](../README.md#paid)):
 
 ```bash
 claude plugin eval . --tag wellasked --model claude-sonnet-5-6 --max-cost-usd 15 --no-publish
@@ -79,4 +79,4 @@ Agent: <tool and version>. Model: <model>. Date: <YYYY-MM-DD>.
 |---|---|---|---|---|---|
 ```
 
-Results: not run yet.
+Results: [25 December 2026](../results-2026-12-25.md), 64 runs in Claude Code on Claude Sonnet 5.6. The thresholds were not met.

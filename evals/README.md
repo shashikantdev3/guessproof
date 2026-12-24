@@ -6,22 +6,22 @@ What can be checked, what it costs, and what has been run.
 
 ```bash
 python3 evals/agent-gates/test_gates.py      # the gates script: 10 tests
-python3 evals/repo/test_repo.py              # skill format, manifests, links, generated cases: 8 tests
+python3 evals/repo/test_repo.py              # skill format, manifests, links, install commands, generated cases: 9 tests
 python3 evals/build_plugin_evals.py --check  # the generated cases match the golden sets
 claude plugin validate .                     # Claude Code's own check of the manifests
 ```
 
 All four passed on 25 December 2026.
 
-## Paid: not run yet
+## Paid
 
-Every run below is a model call on your account, counted against your plan or billed by the API. `--max-cost-usd` stops new runs once the list price reaches the cap; runs that already started finish. The costs are estimates for Claude Sonnet 5.6, not measurements.
+Every run below is a model call on your account, counted against your plan or billed by the API. `--max-cost-usd` stops new runs once the list price reaches the cap; runs that already started finish.
 
-| Suite | Question | Runs | Estimate |
+| Suite | Question | Runs | Cost at list price |
 | --- | --- | --- | --- |
-| [triggers](triggers/cases.jsonl) | Does the right skill load, and none when none is needed? | 10 cases x 3 | $1 to $3 |
-| [wellasked](wellasked/) | Does wellasked beat plain Claude on its own rules? | 14 cases x 3, with and without | $5 to $12 |
-| [supervisor-pilot](supervisor-pilot/) | What does one supervised run cost, and are the workers counted? Runs on Claude Opus 5.5 | 2 tasks x 2 arms | $2 to $6 |
+| [triggers](triggers/cases.jsonl) | Does the right skill load, and none when none is needed? | 10 cases x 3 | $1.56, measured on Claude Sonnet 5.6 |
+| [wellasked](wellasked/) | Does wellasked beat plain Claude on its own rules? | 14 cases x 3, with and without | About $8.50. Measured: $6.06 for 64 of the 84 runs |
+| [supervisor-pilot](supervisor-pilot/) | What does one supervised run cost, and are the workers counted? Runs on Claude Opus 5.5 | 2 tasks x 2 arms | $2 to $6, an estimate. Not run |
 
 From the repository root:
 
@@ -30,7 +30,7 @@ claude plugin eval . --tag triggers --ablation none --model claude-sonnet-5-6 --
 claude plugin eval . --tag wellasked --model claude-sonnet-5-6 --max-cost-usd 15 --no-publish
 ```
 
-It needs Claude Code 2.1.269 or later. The cases use no shell, so they run on Windows too. On 25 December 2026 all 24 cases loaded in Claude Code 2.1.355; the check stopped at sign-in, before any model call. Reports go to `evals/results/`, which git ignores.
+It needs Claude Code 2.1.269 or later, signed in. The cases use no shell, so they run on Windows too. Read the errors before the scores: a run that fails at sign-in still scores 1.00 on a case that passes when no skill loads. Reports go to `evals/results/`, which git ignores.
 
 The case files in `plugin-eval/` are generated. Edit `wellasked/cases.jsonl`, the grader questions in `wellasked/README.md` or `triggers/cases.jsonl`, then run `build_plugin_evals.py`.
 
@@ -38,6 +38,7 @@ The case files in `plugin-eval/` are generated. Edit `wellasked/cases.jsonl`, th
 
 | File | Status |
 | --- | --- |
+| [results-2026-12-25.md](results-2026-12-25.md) | Result: triggers and wellasked, 94 runs |
 | [rerun-2026-12-01.md](rerun-2026-12-01.md) | Result: six skills, 36 runs, graded blind |
 | [supervisor-benchmark-plan.md](supervisor-benchmark-plan.md) | Plan, not run |
 | [copilot-credit-plan.md](copilot-credit-plan.md) | Plan, not run; needs a Copilot account |

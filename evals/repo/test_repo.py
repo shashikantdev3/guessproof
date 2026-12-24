@@ -49,6 +49,18 @@ class Repo(unittest.TestCase):
             self.assertEqual({m[key] for m in others}, {market[key]}, key)
         self.assertEqual(set(re.findall(r"\bv(\d+\.\d+\.\d+)\b", text("docs/PUBLISHING.md"))), {market["version"]})
 
+    def test_install_commands_are_fixed_to_this_version(self):
+        version = json.loads(text(".claude-plugin/marketplace.json"))["metadata"]["version"]
+        installer = re.compile(r"npx skills|marketplace add|skill-installer|extensions install|git clone")
+        seen = 0
+        for f in ("README.md", "docs/PUBLISHING.md", "skills/supervisor/SETUP-COPILOT.md", "assets/install.svg"):
+            for line in text(f).splitlines():
+                if installer.search(line) and "shashikantdev3/guessproof" in line:
+                    seen += 1
+                    self.assertRegex(line, rf"\bv{re.escape(version)}\b", f)
+                    self.assertNotRegex(line, r"npx skills add", f"{f}: give the skills CLI a version")
+        self.assertGreaterEqual(seen, 8)
+
     def test_every_skill_is_in_the_marketplace_and_the_readme(self):
         plugins = {p["name"]: p for p in json.loads(text(".claude-plugin/marketplace.json"))["plugins"]}
         names = {s.name for s in SKILLS}

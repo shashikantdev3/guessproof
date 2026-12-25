@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="528" viewBox="0 0 1200 528" role="img" aria-label="How the guessproof skills fit together. Prompts: a rough ask goes to wellasked, which writes the prompt; prompt-review reads it and can send fixes back; prompt-evals runs it on a golden set; then it is ready to ship. prompt-port moves it to a new model or tool, and the same evals run again. Agents and UI: agent-gates reads the repository and writes ask-before-you-act rules with settings that enforce them; enterprise-ui builds, briefs or reviews dense, accessible app screens.">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="528" viewBox="0 0 1200 528" role="img" aria-label="How the guessproof skills fit together. Prompts: a rough ask goes to wellasked, which writes the prompt; prompt-check reviews it and can send fixes back, then tests it on a golden set, and it is ready to ship. For a new model or tool, prompt-check ports it, and the same tests run again. Agents and UI: agent-gates reads the repository and writes ask-before-you-act rules with settings that enforce them; enterprise-ui builds, briefs or reviews dense, accessible app screens.">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#59636e"/>
@@ -8,6 +8,8 @@
       .group { fill: #f6f8fa; stroke: #d0d7de; }
       .label { font-size: 18px; font-weight: 600; fill: #1f2328; }
       .skill { fill: #ffffff; stroke: #0969da; stroke-width: 1.5; }
+      .jobs { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+      .job { fill: #ffffff; stroke: #0969da; stroke-width: 1; }
       .plain { fill: #ffffff; stroke: #d0d7de; stroke-width: 1.5; }
       .input { fill: #ffffff; stroke: #8c959f; stroke-width: 1.5; stroke-dasharray: 5 4; }
       .name { font-size: 18px; font-weight: 600; fill: #0969da; text-anchor: middle; }
@@ -22,7 +24,7 @@
 
   <!-- Prompts -->
   <rect class="group" x="24" y="24" width="1152" height="300" rx="10"/>
-  <text class="label" x="48" y="58">Prompts: write, read, run, move</text>
+  <text class="label" x="48" y="58">Prompts: write, then review, test and port</text>
 
   <rect class="input" x="48" y="96" width="180" height="96" rx="8"/>
   <text class="title" x="138" y="134">Rough ask</text>
@@ -34,13 +36,17 @@
   <text class="sub" x="358" y="158">writes the prompt,</text>
   <text class="sub" x="358" y="176">spec or system prompt</text>
 
-  <rect class="skill" x="488" y="96" width="180" height="96" rx="8"/>
-  <text class="name" x="578" y="134">prompt-review</text>
+  <!-- prompt-check and its three jobs -->
+  <rect class="jobs" x="476" y="72" width="424" height="240" rx="10"/>
+  <text class="name" x="500" y="292" style="text-anchor: start">prompt-check</text>
+
+  <rect class="job" x="488" y="96" width="180" height="96" rx="8"/>
+  <text class="title" x="578" y="134">Review</text>
   <text class="sub" x="578" y="158">reads it: findings</text>
   <text class="sub" x="578" y="176">and a verdict</text>
 
-  <rect class="skill" x="708" y="96" width="180" height="96" rx="8"/>
-  <text class="name" x="798" y="134">prompt-evals</text>
+  <rect class="job" x="708" y="96" width="180" height="96" rx="8"/>
+  <text class="title" x="798" y="134">Test</text>
   <text class="sub" x="798" y="158">runs it: pass/fail</text>
   <text class="sub" x="798" y="176">on a golden set</text>
 
@@ -56,17 +62,17 @@
 
   <!-- fix loop -->
   <path class="wire" d="M578,192 V250 H358 V192" marker-end="url(#arrow)"/>
-  <text class="note" x="468" y="242" text-anchor="middle">reply "fix 1, 3"</text>
+  <text class="note" x="417" y="242" text-anchor="middle">reply "fix 1, 3"</text>
 
   <!-- port loop -->
-  <rect class="skill" x="708" y="228" width="180" height="72" rx="8"/>
-  <text class="name" x="798" y="256">prompt-port</text>
+  <rect class="job" x="708" y="228" width="180" height="72" rx="8"/>
+  <text class="title" x="798" y="256">Port</text>
   <text class="sub" x="798" y="278">moves it to a new</text>
   <text class="sub" x="798" y="294">model or tool</text>
   <path class="wire" d="M1018,192 V264 H888" marker-end="url(#arrow)"/>
   <text class="note" x="1028" y="236">new model?</text>
   <path class="wire" d="M798,228 V192" marker-end="url(#arrow)"/>
-  <text class="note" x="808" y="215">same evals again</text>
+  <text class="note" x="788" y="215" text-anchor="end">same tests again</text>
 
   <!-- Agents and UI -->
   <rect class="group" x="24" y="348" width="1152" height="156" rx="10"/>

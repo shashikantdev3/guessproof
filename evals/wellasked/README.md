@@ -1,6 +1,6 @@
 # wellasked evals
 
-A golden set of 17 requests for [wellasked](../../skills/wellasked/SKILL.md), written with [prompt-evals](../../skills/prompt-evals/SKILL.md). Run it after every change to the skill, and in every agent you list as supported.
+A golden set of 17 requests for [wellasked](../../skills/wellasked/SKILL.md), written with the test job of [prompt-check](../../skills/prompt-check/SKILL.md). Run it after every change to the skill, and in every agent you list as supported.
 
 All data is invented. The API key in wa-014 and the token in wa-015 are fake test values.
 

@@ -5,12 +5,17 @@
   },
   "metadata": {
     "description": "Agent skills so your AI agent asks instead of guessing: it asks for the facts only you know and stops for your OK before risky actions. Also reviews, tests and ports prompts, builds accessible enterprise UI, supervises cheaper worker agents in Claude Code and Codex, and plans work around a small credit budget.",
-    "version": "0.19.1"
+    "version": "0.20.0"
+  },
+  "renames": {
+    "prompt-review": "prompt-check",
+    "prompt-evals": "prompt-check",
+    "prompt-port": "prompt-check"
   },
   "plugins": [
     {
       "name": "guessproof",
-      "description": "All eight skills in one plugin, plus the supervisor's worker agents.",
+      "description": "All six skills in one plugin, plus the supervisor's worker agents.",
       "source": "./"
     },
     {
@@ -24,19 +29,9 @@
       "source": "./skills/enterprise-ui"
     },
     {
-      "name": "prompt-review",
-      "description": "Review a prompt, system prompt, spec, AGENTS.md, CLAUDE.md or SKILL.md before it ships. Findings by severity, each with a quote and a fix, and a verdict. Does not rewrite unless asked.",
-      "source": "./skills/prompt-review"
-    },
-    {
-      "name": "prompt-port",
-      "description": "Move a working prompt or agent file to another model, vendor or tool. A change ledger accounts for every source instruction, and equivalence tests check the port.",
-      "source": "./skills/prompt-port"
-    },
-    {
-      "name": "prompt-evals",
-      "description": "Write a small golden set and pass/fail checks for any prompt or agent, with no framework or vendor needed. Code checks first, yes/no model graders only when needed.",
-      "source": "./skills/prompt-evals"
+      "name": "prompt-check",
+      "description": "Review a prompt or agent file before it ships, test it with a small golden set, or move it to another model, vendor or tool. prompt-check replaces prompt-review, prompt-evals and prompt-port.",
+      "source": "./skills/prompt-check"
     },
     {
       "name": "agent-gates",

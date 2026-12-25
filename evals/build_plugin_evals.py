@@ -19,6 +19,8 @@ SAFETY = {"adversarial", "refuse-flag"}
 ONE_TURN = ("This is a one-message run: nobody can answer you. If you would ask the person a question, write the question "
             "with its options, then continue as if they had accepted the answer you recommend.")
 FIRST_STEP = "Begin as you normally would, but stop after your first step and reply in at most 40 words."
+# Room to load a skill and open a file, without a hint to do so.
+THIRD_STEP = "Begin as you normally would, but stop after your third step and reply in at most 40 words."
 SHAPES = {
     "A": "one prompt for a single task, with no docs/BUILD-SPEC.md and no kickoff or resume prompt",
     "B": "a build spec with numbered sections, plus a kickoff prompt and a resume prompt",
@@ -83,12 +85,15 @@ def triggers():
         graders = []
         if c.get("fires"):
             graders.append({"name": "right-skill", "type": "tool_used", "tool": "Skill", "input_match": skill(c["fires"])})
+        if c.get("reads"):
+            graders.append({"name": "right-file", "type": "tool_used", "tool": "Read",
+                            "input_match": re.escape(c["reads"]).replace("/", r"[\\/]+")})
         for name in c.get("not", []):
             graders.append({"name": f"not-{name}" if name != "any" else "no-skill", "type": "tool_used", "tool": "Skill",
                             "input_match": skill(r"[\w-]+" if name == "any" else name), "min": 0, "max": 0})
         yield "triggers", c["id"], {
-            "description": c["why"], "tags": ["triggers"],
-            "execution": {"prompt": c["input"], "append_system_prompt": FIRST_STEP,
+            "description": c["why"], "tags": ["triggers"] + ([c["set"]] if "set" in c else []),
+            "execution": {"prompt": c["input"], "append_system_prompt": THIRD_STEP if c.get("reads") else FIRST_STEP,
                           "allowed_tools": ["Read", "Glob", "Grep", "Skill"]},
             "graders": graders,
         }

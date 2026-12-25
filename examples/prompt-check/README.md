@@ -1,6 +1,6 @@
-# prompt-review example: a support bot system prompt
+# prompt-check example: review of a support bot system prompt
 
-This was produced by an agent following skills/prompt-review/SKILL.md, shown unedited.
+This was produced on 28 November 2026 by an agent following prompt-review, which is now the review job of [prompt-check](../../skills/prompt-check/SKILL.md). It is shown unedited.
 
 ## The prompt under review
 

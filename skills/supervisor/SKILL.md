@@ -77,7 +77,7 @@ Checked against each tool's docs in December 2026. Confirm them again before rel
 | Cursor | Agent files in `.cursor/agents/` | `model` in the frontmatter; plan or admin limits can swap it |
 | No subagents | None | Do the same steps yourself, in the same order, with the same checks |
 
-To move the Claude Code agent files to another tool, use the prompt-port skill.
+To move the Claude Code agent files to another tool, use the prompt-check skill.
 
 ## Output format
 

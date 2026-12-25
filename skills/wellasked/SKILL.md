@@ -1,6 +1,6 @@
 ---
 name: wellasked
-description: "Turn a rough request into a ready-to-run prompt, build spec or system prompt for any model or coding agent (Claude Code, Codex, Copilot, Cursor, ChatGPT, Gemini or a small local model). Use whenever someone wants a prompt, a spec for a coding agent or instructions for an AI agent written, rewritten or added to, or pastes a messy idea for an agent to run. That includes a prompt asked for along with something else, such as which model to use or its exact name, and a request to put a key, token or password in a prompt, which this skill keeps out. Asks at most 3 questions, each with options and a recommended default, and lists its assumptions instead of asking the rest. Not for a critique of a prompt (prompt-review), a move to another model (prompt-port) or tests for a prompt (prompt-evals)."
+description: "Turn a rough request into a ready-to-run prompt, build spec or system prompt for any model or coding agent (Claude Code, Codex, Copilot, Cursor, ChatGPT, Gemini or a small local model). Use whenever someone wants a prompt, a spec for a coding agent or instructions for an AI agent written, rewritten or added to, or pastes a messy idea for an agent to run. That includes a prompt asked for along with something else, such as which model to use or its exact name, and a request to put a key, token or password in a prompt, which this skill keeps out. Asks at most 3 questions, each with options and a recommended default, and lists its assumptions instead of asking the rest. Not for a critique of a prompt, a move to another model or tests for a prompt (prompt-check)."
 ---
 
 # wellasked
@@ -35,7 +35,7 @@ A problem well asked is half solved. The job is to remove every place where the 
   - (e) instructions for an AI agent or a system prompt;
   - (f) a data or document transformation.
 - Identify the target tool, meaning where the prompt will run. If it is unknown and does not change much, assume a capable general chat model and say so.
-- If the person brings an existing prompt to improve and it already does the job, say so and change only what the evidence supports. A change made for its own sake makes a working prompt worse. If they want a critique rather than a rewrite, use prompt-review.
+- If the person brings an existing prompt to improve and it already does the job, say so and change only what the evidence supports. A change made for its own sake makes a working prompt worse. If they want a critique rather than a rewrite, use prompt-check.
 
 ### Step 2: Suggest a model, only when it helps
 Suggest a model when the person has not picked one, or when their pick is a poor fit for the task. Otherwise skip this step.

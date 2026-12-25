@@ -1,4 +1,4 @@
-"""Checks on the repository itself: skill format limits, manifests, links, generated files.
+"""Checks on the repository itself: skill format limits, manifests, links, old names, generated files.
 Run: python3 evals/repo/test_repo.py"""
 import json
 import re
@@ -13,11 +13,24 @@ import build_plugin_evals as evals  # noqa: E402
 SKILLS = sorted(p.parent for p in ROOT.glob("skills/*/SKILL.md"))
 # The six fields of the agentskills.io specification. Claude Code takes more, but uploads to claude.ai fail on them.
 FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+# Skills that were renamed or merged, and what replaced them.
+RETIRED = {"prompt-review": "prompt-check", "prompt-evals": "prompt-check", "prompt-port": "prompt-check"}
 NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 
 
 def text(path):
     return (ROOT / path).read_text(encoding="utf-8")
+
+
+def text_files():
+    """{path from the root: text} for every text file, without git's own files and eval output."""
+    kinds = {".md", ".json", ".jsonl", ".yaml", ".py", ".svg", ".html"}
+    return {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8") for p in ROOT.rglob("*")
+            if p.suffix in kinds and not {".git", "results", "__pycache__"} & set(p.parts)}
+
+
+def headings(markdown):
+    return {re.sub(r"[^\w\- ]", "", h.strip().lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", markdown, re.M)}
 
 
 def frontmatter(skill):
@@ -53,8 +66,8 @@ class Repo(unittest.TestCase):
         version = json.loads(text(".claude-plugin/marketplace.json"))["metadata"]["version"]
         installer = re.compile(r"npx skills|marketplace add|skill-installer|extensions install|git clone")
         seen = 0
-        for f in ("README.md", "docs/PUBLISHING.md", "skills/supervisor/SETUP-COPILOT.md", "assets/install.svg"):
-            for line in text(f).splitlines():
+        for f, body in text_files().items():
+            for line in body.splitlines():
                 if installer.search(line) and "shashikantdev3/guessproof" in line:
                     seen += 1
                     self.assertRegex(line, rf"\bv{re.escape(version)}\b", f)
@@ -73,6 +86,27 @@ class Repo(unittest.TestCase):
         self.assertIn(f"Skills-{len(names)}-", readme)
         self.assertIn(f"All {NUMBERS[len(names)]} skills", plugins["guessproof"]["description"])
 
+    def test_old_skill_names_only_point_to_the_new_one(self):
+        renames = json.loads(text(".claude-plugin/marketplace.json"))["renames"]
+        self.assertEqual({old: renames.get(old) for old in RETIRED}, RETIRED)
+        self.assertFalse(set(RETIRED) & {s.name for s in SKILLS})
+        self.assertLessEqual(set(RETIRED.values()), {s.name for s in SKILLS})
+        old_name = re.compile(r"(?<![\w-])(" + "|".join(RETIRED) + r")(?![\w-])")
+        for f, body in text_files().items():
+            # Dated reports are records and keep the names of their day. Generated cases copy cases.jsonl, checked here too.
+            if f == "evals/repo/test_repo.py" or f.startswith("evals/plugin-eval/") or re.fullmatch(r"evals/re\w+-\d{4}-\d\d-\d\d\.md", f):
+                continue
+            for n, line in enumerate(body.splitlines(), 1):
+                for old in old_name.findall(line):
+                    self.assertIn(RETIRED[old], line, f"{f}:{n} names {old} without saying what replaced it")
+
+    def test_reference_files_are_linked_and_have_a_trigger_case(self):
+        read = {(r["fires"], r["reads"]) for r in evals.rows(ROOT / "evals/triggers/cases.jsonl") if "reads" in r}
+        found = {(s.name, p.relative_to(s).as_posix()) for s in SKILLS for p in s.glob("references/*.md")}
+        self.assertEqual(read, found)
+        for name, ref in found:
+            self.assertIn(f"]({ref})", text(f"skills/{name}/SKILL.md"))
+
     def test_agent_files_in_the_manifests_exist(self):
         market = json.loads(text(".claude-plugin/marketplace.json"))
         listed = [ROOT / a for a in json.loads(text(".claude-plugin/plugin.json"))["agents"]]
@@ -86,7 +120,6 @@ class Repo(unittest.TestCase):
             if ".git" in f.parts or "results" in f.parts:
                 continue
             body = f.read_text(encoding="utf-8")
-            anchors = {re.sub(r"[^\w\- ]", "", h.strip().lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", body, re.M)}
             for link in re.findall(r"\]\(([^)\s]+)\)|(?:src|href)=\"([^\"]+)\"", prose(body)):
                 link = link[0] or link[1]
                 if re.match(r"[a-z]+:", link):
@@ -95,8 +128,8 @@ class Repo(unittest.TestCase):
                 with self.subTest(file=f.relative_to(ROOT).as_posix(), link=link):
                     if path:
                         self.assertTrue((f.parent / path).exists())
-                    else:
-                        self.assertIn(anchor, anchors)
+                    if anchor and (not path or path.endswith(".md")):
+                        self.assertIn(anchor, headings((f.parent / path).read_text(encoding="utf-8") if path else body))
 
     def test_generated_eval_cases_match_the_golden_sets(self):
         self.assertEqual(evals.differences(), [])

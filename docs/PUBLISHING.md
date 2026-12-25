@@ -8,11 +8,11 @@ Nothing here has been submitted.
 
 | Place | Status | Your step |
 | --- | --- | --- |
-| Claude Code (own marketplace) | Live | Nothing. Users run `/plugin marketplace add shashikantdev3/guessproof#v0.19.1` |
+| Claude Code (own marketplace) | Live | Nothing. Users run `/plugin marketplace add shashikantdev3/guessproof#v0.20.0` |
 | Anthropic directory (claude.ai, Cowork, Claude Code) | Ready to submit; needs your account | Submit the `guessproof` bundle plugin at claude.ai/directory/manage |
 | skills.sh | Automatic | Nothing; it lists repositories once people run `npx skills add` |
 | agentskills.io | Not possible | It hosts the spec, not a directory |
-| GitHub Copilot: awesome-copilot | Ready after a release tag; needs your account | File the external-plugin issue form, pinned to `v0.19.1` and its commit |
+| GitHub Copilot: awesome-copilot | Ready after a release tag; needs your account | File the external-plugin issue form, pinned to `v0.20.0` and its commit |
 | VS Code agent plugins | Works now | Nothing to submit; users install from the repository URL |
 | VS Code Marketplace | Not worth it now | Needs a full VS Code extension, a publisher account and Microsoft's terms |
 | OpenAI Codex `$skill-installer` | Works now | Nothing; users install from the repository URL |
@@ -29,9 +29,9 @@ Nothing here has been submitted.
 
    ```powershell
    cd D:\Github_Repos\guessproof
-   git tag v0.19.1
-   git push origin v0.19.1
-   git rev-parse v0.19.1
+   git tag v0.20.0
+   git push origin v0.20.0
+   git rev-parse v0.20.0
    ```
 
 3. **Free a topic slot** for `gemini-cli-extension`. GitHub allows 20 topics and the repository has 20; dropping `prompt-generator` is the least costly.
@@ -41,17 +41,17 @@ Nothing here has been submitted.
 | File | Read by | What it does |
 | --- | --- | --- |
 | `.claude-plugin/marketplace.json` | Claude Code; also read by Copilot CLI, VS Code and Codex as a legacy marketplace | A `guessproof` bundle entry, plus one entry per skill pointing at that skill's folder |
-| `.claude-plugin/plugin.json` | Claude Code, Anthropic's directory, VS Code | Makes the repository root one plugin: all 8 skills and the supervisor's Claude Code agents |
+| `.claude-plugin/plugin.json` | Claude Code, Anthropic's directory, VS Code | Makes the repository root one plugin: all 6 skills and the supervisor's Claude Code agents |
 | `plugin.json` | Codex and the OpenAI plugin directory, VS Code | The shared agent-plugins manifest: name, version, description |
 | `gemini-extension.json` | Gemini CLI and its gallery | Name, version, description; skills load from `skills/` |
 
-Keep the `version` the same in all four files and raise it with every release. `python3 evals/repo/test_repo.py` fails when they differ, or when this page or an install command in the README names another version.
+Keep the `version` the same in all four files and raise it with every release. `python3 evals/repo/test_repo.py` fails when they differ, or when this page or an install command names another version. When a skill is renamed or removed, add its old name to `renames` in `marketplace.json`, so existing installs move over.
 
 ## Anthropic directory
 
 **How it works.** One submission per plugin folder, through a portal. "Skills aren't a submission type on their own. Put them in a bundle." ([claude.com/docs/directory/publish](https://claude.com/docs/directory/publish)). Free accounts cannot submit; Pro, Max, Ultra, Team and Enterprise can. Each plugin folder needs `.claude-plugin/plugin.json`, a README of at least 40 words, and a license file or `license` field ([pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist)). A person reviews every new listing; "Review time isn't fixed." Listings are subject to the Anthropic Software Directory Terms and Policy. Anthropic's official marketplace takes no submissions through this portal.
 
-**What is ready.** The repository root is the `guessproof` bundle: its `plugin.json`, the root `README.md` and `LICENSE` meet the blocking checks. One submission covers all 8 skills.
+**What is ready.** The repository root is the `guessproof` bundle: its `plugin.json`, the root `README.md` and `LICENSE` meet the blocking checks. One submission covers all 6 skills.
 
 **Your step.** Open claude.ai/directory/manage, connect GitHub, and fill the form:
 
@@ -59,7 +59,7 @@ Keep the `version` the same in all four files and raise it with every release. `
 | --- | --- |
 | Repository | `shashikantdev3/guessproof` |
 | Plugin path | `.` (the repository root) |
-| Branch or tag | `v0.19.1` |
+| Branch or tag | `v0.20.0` |
 | Listing name and description | Taken from `plugin.json` and the README |
 | Data handling | The plugin collects no data, makes no network calls of its own, and has no MCP servers or hooks. It is instructions (SKILL.md), four subagent definitions and one Python script that a skill runs, `skills/agent-gates/scripts/gates.py`, which reads the repository, writes three local files and makes no network calls. The scripts in `evals/` are for development; no skill runs them |
 | Contact email | <your contact email> |
@@ -75,14 +75,14 @@ Keep the `version` the same in all four files and raise it with every release. `
 
 **awesome-copilot.** Copilot's built-in default marketplace. Third-party plugins come in through an issue form, not a pull request: "Do not open a pull request that directly adds a third-party plugin to `plugins/external.json`." The plugin must come from GitHub, pinned to a tag and a full 40-character commit hash ([CONTRIBUTING.md](https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md)). Copying the skills themselves into the repository by pull request is also possible, but it duplicates them and needs that repository's build and validate scripts.
 
-**Your step.** After tagging `v0.19.1`, open the external-plugin issue form in github/awesome-copilot and give:
+**Your step.** After tagging `v0.20.0`, open the external-plugin issue form in github/awesome-copilot and give:
 
 | Field | Answer |
 | --- | --- |
 | Plugin name | guessproof |
 | Repository | https://github.com/shashikantdev3/guessproof |
-| Tag | v0.19.1 |
-| Commit | the hash from `git rev-parse v0.19.1` |
+| Tag | v0.20.0 |
+| Commit | the hash from `git rev-parse v0.20.0` |
 | Description | Agent skills so your AI agent asks instead of guessing: it asks for the facts only you know and stops for your OK before risky actions. Also reviews, tests and ports prompts, builds accessible enterprise UI, supervises cheaper worker agents in Claude Code and Codex, and plans work around a small credit budget. |
 
 **VS Code agent plugins.** "A plugin marketplace is a Git repository containing a catalog of plugin definitions" ([VS Code docs](https://code.visualstudio.com/docs/copilot/customization/agent-plugins), dated 25 Nov 2026). Users can install straight from the repository URL; VS Code also reads `.claude-plugin/plugin.json`. Nothing to submit.
@@ -99,7 +99,7 @@ Keep the `version` the same in all four files and raise it with every release. `
 
 ```powershell
 cd D:\Github_Repos\guessproof
-git archive --format=zip -o guessproof-0.19.1.zip v0.19.1
+git archive --format=zip -o guessproof-0.20.0.zip v0.20.0
 ```
 
 Use the same description as above. Answer the policy questions yourself.

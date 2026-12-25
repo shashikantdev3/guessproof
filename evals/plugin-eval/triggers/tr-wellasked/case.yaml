@@ -24,10 +24,10 @@
       "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?wellasked\""
     },
     {
-      "name": "not-prompt-review",
+      "name": "not-prompt-check",
       "type": "tool_used",
       "tool": "Skill",
-      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?prompt-review\"",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?prompt-check\"",
       "min": 0,
       "max": 0
     }
